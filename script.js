@@ -10,23 +10,27 @@ const files = [
   ['home', 'Dashboard.jsx', 'react', 'JavaScript JSX', 'início serviços'],
   ['stack', 'TechStack.ts', 'typescript', 'TypeScript', 'tecnologias linguagens'],
   ['projects', 'Projects.ts', 'typescript', 'TypeScript', 'projetos github'],
-  ['mentoria', 'Mentoria.py', 'python', 'Python', 'robótica equipes'],
+  ['mentoria', 'Mentoria.py', 'python', 'Python', 'robótica sem limites equipes FLL FTC'],
   ['about', 'about-me.md', 'markdown', 'Markdown', 'sobre mim'],
   ['network', 'Network.tsx', 'react', 'TypeScript JSX', 'contato orçamento'],
   ['extras', 'Extras.js', 'javascript', 'JavaScript', 'temas jogos snippets'],
 ].map(([id, name, type, language, keywords]) => ({ id, name, type, language, keywords }))
 const teams = [
-  ['Crazy Tech', 'Ceará', '2023/24', 95],
-  ['New Xp', 'Ceará', '2023/24', 92],
-  ['Pipeline Surfers', 'Santa Catarina', '2025/26', 90],
-  ['Construtores', 'Rio Grande do Sul', '2024/25', 88],
+  [
+    'Pipeline Surfers',
+    'Santa Catarina',
+    '2025/26',
+    'Champions Award no nacional e Champions Award Finalist no mundial',
+  ],
+  ['Crazy Tech', 'Ceará', '2023/24', 'Champions Award no regional'],
+  ['New Xp', 'Ceará', '2023/24', 'Etapa nacional da FLL'],
+  ['Construtores', 'Rio Grande do Sul', '2024/25', 'Etapa nacional da FLL'],
 ]
 $('#teams').innerHTML = teams
   .map(
-    ([name, region, season, progress]) => `
-  <article><h2>${icon('bot')}${name}</h2>
-  <p>${region} · ${season}</p><small>${progress}% dos objetivos alcançados</small>
-  <progress aria-label="Objetivos alcançados por ${name}" max="100" value="${progress}"></progress></article>`,
+    ([name, region, season, result]) => `
+  <article><h3>${icon('bot')}${name}</h3>
+  <small>${region} · ${season}</small><p>${result}</p></article>`,
   )
   .join('')
 
