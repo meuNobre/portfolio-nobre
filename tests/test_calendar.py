@@ -68,4 +68,3 @@ class CalendarTests(unittest.TestCase):
         data = json.loads(base64.b64decode(body["content"]))
         self.assertEqual(data, calendar.validated_days(365, sample()))
         self.assertTrue(all(set(day) == {"date", "count", "level"} for day in data))
-

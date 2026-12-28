@@ -20,4 +20,3 @@ $trigger = New-ScheduledTaskTrigger -Daily -At '09:00'
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 20)
 Register-ScheduledTask -TaskName $name -TaskPath '\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Sincroniza apenas o calendario agregado de meuNobre na main de portfolio-nobre pelo GitHub CLI.' -Force | Select-Object TaskName, State
-
