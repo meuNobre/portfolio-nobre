@@ -353,29 +353,194 @@ output {
 #projects article:nth-child(4) h2 .icon {
   color: #bcabff;
 }
-#feedbackDemo p {
-  margin-block: 16px;
+#demoTitle:focus {
+  outline: none;
 }
-#feedbackDemo fieldset {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 16px;
-  margin: 0 0 16px;
+#feedbackDemo {
+  width: min(900px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
 }
-#feedbackDemo legend {
+.demo-head {
+  padding: 20px 54px 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.demo-head p,
+.demo-footer span {
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--muted);
-  padding-inline: 6px;
 }
-#feedbackDemo label {
+.demo-body {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+#reviewForm,
+.report-preview {
+  padding: 20px 24px;
+  min-width: 0;
+}
+#reviewForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+#reviewForm label,
+#reviewForm legend {
+  font-weight: 700;
+  color: var(--fg);
+}
+#reviewForm fieldset {
+  border: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  min-width: 0;
+}
+#reviewForm legend {
+  padding: 0 0 7px;
+}
+.review-teams {
+  display: flex;
+  gap: 7px;
+}
+.review-teams button {
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--editor);
+}
+.review-teams button[aria-pressed='true'],
+.review-teams button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.review-teams span {
+  color: var(--mint);
+}
+.review-teams span:empty {
+  display: none;
+}
+#criteria label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 13px;
+}
+#criteria b {
+  color: var(--accent);
+  font: 500 13px var(--mono);
+}
+#criteria input {
+  display: block;
+  margin: 0;
+  width: 100%;
+  padding: 0;
+  height: 26px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+#reviewStatus {
+  font-size: 12px;
+  min-height: 2.6em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.report-preview {
+  background: var(--editor);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+}
+.report-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+#reportText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.report-actions,
+.demo-footer {
   display: flex;
   gap: 10px;
   align-items: center;
-  min-height: 40px;
-  cursor: pointer;
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
-#feedbackDemo output {
-  display: block;
-  min-height: 3.1em;
+.report-actions button {
+  flex: 1;
+  padding-inline: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.demo-footer {
+  border-top: 1px solid var(--line);
+  padding: 12px 24px;
+}
+.demo-footer span {
+  margin: 0;
+}
+.demo-footer a {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+  min-height: 32px;
+}
+.demo-footer a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 740px) {
+  .demo-body {
+    grid-template-columns: 1fr;
+  }
+  #reviewForm,
+  .report-preview,
+  .demo-footer {
+    padding: 16px;
+  }
+  .demo-head {
+    padding: 16px 46px 12px 16px;
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 1;
+  }
+  .report-actions button {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #feedbackDemo .close {
+    position: sticky;
+    order: -1;
+    top: 8px;
+    right: auto;
+    margin: 8px 8px -44px auto;
+    display: flex;
+    background: var(--raised);
+    z-index: 2;
+  }
+  #feedbackDemo[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #feedbackDemo .close {
+    flex: none;
+  }
 }
 #githubHeading {
   scroll-margin-top: 18px;

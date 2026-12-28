@@ -344,13 +344,12 @@
                     <h2><i data-icon="clipboard-check"></i>MyFeedback</h2>
                     <code>Node.js · FastAPI · SQLite</code>
                     <p>
-                      Quando uma pessoa trabalha em duas equipes, quem confere se as duas já
-                      enviaram o feedback? Criei um bot que acompanha as avaliações no Discord e
-                      gera o relatório em imagem assim que a última chega.
+                      Criei um bot que reúne as avaliações de cada departamento no Discord. Quando a
+                      última equipe envia suas notas, o bot gera um relatório visual por pessoa.
                     </p>
                     <div class="actions">
                       <button data-dialog="feedbackDemo">
-                        Simular ciclo<i data-icon="play"></i>
+                        Testar agora<i data-icon="play"></i>
                       </button>
                       <a
                         href="https://github.com/meuNobre/relatorios-equipe"
@@ -721,22 +720,58 @@
       </button>
     </footer>
     <dialog id="feedbackDemo" aria-labelledby="demoTitle">
-      <h2 id="demoTitle">MyFeedback</h2>
-      <p>
-        Simule a avaliação de uma pessoa que atua em duas equipes. Marque os departamentos que já
-        enviaram o feedback.
-      </p>
-      <fieldset>
-        <legend>Ciclo de exemplo</legend>
-        <label><input type="checkbox" checked /> Atendimento</label>
-        <label><input type="checkbox" /> Operações</label>
-      </fieldset>
-      <output aria-live="polite"></output>
-      <div class="actions">
-        <button class="button" id="restartDemo"><i data-icon="refresh-cw"></i>Recomeçar</button>
-        <a href="#network" class="primary" data-quote="Sistema de avaliações de equipe"
-          >Pedir orçamento</a
-        >
+      <div class="demo-head">
+        <h2 id="demoTitle" tabindex="-1" autofocus>
+          <i data-icon="clipboard-check"></i>MyFeedback
+        </h2>
+        <p>
+          Demonstração local · Dê notas por departamento e baixe o relatório da pessoa avaliada.
+        </p>
+      </div>
+      <div class="demo-body">
+        <form id="reviewForm">
+          <label for="memberName">Nome no relatório</label>
+          <input
+            id="memberName"
+            name="member"
+            value="Alex Lima"
+            maxlength="28"
+            autocomplete="off"
+            required
+          />
+          <fieldset>
+            <legend>Departamento avaliador</legend>
+            <div class="review-teams">
+              <button type="button" aria-pressed="false">Atendimento <span></span></button>
+              <button type="button" aria-pressed="true">Operações <span></span></button>
+            </div>
+          </fieldset>
+          <div id="criteria"></div>
+          <button class="primary" id="saveReview">Confirmar avaliação</button>
+          <output id="reviewStatus" aria-live="polite"></output>
+        </form>
+        <div class="report-preview">
+          <canvas
+            width="1080"
+            height="1040"
+            role="img"
+            aria-label="Prévia do relatório de avaliação"
+            aria-describedby="reportText"
+          ></canvas>
+          <p id="reportText"></p>
+          <div class="report-actions">
+            <button id="restartDemo" class="button"><i data-icon="refresh-cw"></i>Recomeçar</button>
+            <button id="exportReport" class="primary" disabled>
+              <i data-icon="download"></i>Baixar PNG
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-footer">
+        <span>Dados de exemplo. Nada é enviado ao Discord.</span
+        ><a href="#network" data-quote="Sistema de avaliações de equipe"
+          >Pedir orçamento<i data-icon="arrow-right"></i
+        ></a>
       </div>
     </dialog>
     <dialog id="finder" aria-label="Buscar arquivo">

@@ -1,3 +1,4 @@
+import { initDemo } from './js/demo.js'
 import { createRuler } from './js/ruler.js'
 import { $, all, icon, appendLine } from './js/ui.js'
 import { initPreferences, motion } from './js/preferences.js'
@@ -257,25 +258,7 @@ $('#seeActivity').onclick = () => {
   heading.scrollIntoView({ behavior: motion() ? 'smooth' : 'instant', block: 'start' })
 }
 
-const demo = $('#feedbackDemo')
-const departments = all('#feedbackDemo input')
-function updateDemo() {
-  const done = departments.filter((input) => input.checked).length
-  demo.querySelector('output').textContent = [
-    '0 de 2 · Aguardando as duas avaliações.',
-    '1 de 2 · Falta a avaliação de ' +
-      departments.find((input) => !input.checked)?.parentElement.textContent.trim() +
-      '.',
-    '2 de 2 · Neste ponto, o bot gera o relatório em PNG.',
-  ][done]
-}
-demo.onchange = updateDemo
-$('#restartDemo').onclick = () => {
-  departments.forEach((input) => (input.checked = input.defaultChecked))
-  updateDemo()
-}
-updateDemo()
-
+initDemo()
 initPreferences()
 const unlock = initExtras()
 const restoreEditor = initTerminal(openFile, unlock)
