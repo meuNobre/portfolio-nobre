@@ -1,808 +1,283 @@
-// Estado Global
-const state = {
-  currentFile: "home",
-  openTabs: ["home"],
-  easterEggsFound: 0,
+import { createRuler } from './js/ruler.js'
+import { $, all, icon, appendLine } from './js/ui.js'
+import { initPreferences, motion } from './js/preferences.js'
+import { initTerminal } from './js/terminal.js'
+import { initExtras, measure } from './js/extras.js'
+import { initContact } from './js/contact.js'
+import { sync, loadActivity } from './github-api.js'
+
+const files = [
+  ['home', 'Dashboard.jsx', 'react', 'JavaScript JSX', 'início serviços'],
+  ['stack', 'TechStack.ts', 'typescript', 'TypeScript', 'tecnologias linguagens'],
+  ['projects', 'Projects.ts', 'typescript', 'TypeScript', 'projetos github'],
+  ['mentoria', 'Mentoria.py', 'python', 'Python', 'robótica equipes'],
+  ['about', 'about-me.md', 'markdown', 'Markdown', 'sobre mim'],
+  ['network', 'Network.tsx', 'react', 'TypeScript JSX', 'contato orçamento'],
+  ['extras', 'Extras.js', 'javascript', 'JavaScript', 'temas jogos snippets'],
+].map(([id, name, type, language, keywords]) => ({ id, name, type, language, keywords }))
+const teams = [
+  ['Crazy Tech', 'Ceará', '2023/24', 95],
+  ['New Xp', 'Ceará', '2023/24', 92],
+  ['Pipeline Surfers', 'Santa Catarina', '2025/26', 90],
+  ['Construtores', 'Rio Grande do Sul', '2024/25', 88],
+]
+$('#teams').innerHTML = teams
+  .map(
+    ([name, region, season, progress]) => `
+  <article><h2>${icon('bot')}${name}</h2>
+  <p>${region} · ${season}</p><small>${progress}% dos objetivos alcançados</small>
+  <progress aria-label="Objetivos alcançados por ${name}" max="100" value="${progress}"></progress></article>`,
+  )
+  .join('')
+
+for (const element of all('[data-icon]')) element.outerHTML = icon(element.dataset.icon)
+for (const control of all('button[aria-label], a[aria-label]'))
+  control.title = control.getAttribute('aria-label')
+for (const link of all('a[href^="https://"]')) {
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+}
+function fileLabel(file) {
+  return `<span class="${file.type}">${icon(file.type)}</span>${file.name}`
+}
+const fileLink = (file) => `<a href="#${file.id}" translate="no">${fileLabel(file)}</a>`
+$('#files nav').innerHTML = files.map(fileLink).join('')
+
+const editor = $('#editor')
+const showRuler = createRuler(editor)
+const tabs = $('#tabs')
+const drawer = $('#drawer')
+const mobile = matchMedia('(max-width: 900px)')
+const explorer = $('#explorer')
+const opened = [...files]
+const trail = []
+let pointer = -1
+let active
+
+function expand(button, expanded) {
+  button.setAttribute('aria-expanded', expanded)
+  if (button.getAttribute('aria-controls') === 'project') {
+    $('#collapse').title = expanded ? 'Recolher pastas' : 'Expandir pastas'
+    $('#collapse').setAttribute('aria-label', $('#collapse').title)
+  }
+  document.getElementById(button.getAttribute('aria-controls')).inert = !expanded
+}
+for (const button of all('.folder')) {
+  button.onclick = () => expand(button, button.getAttribute('aria-expanded') !== 'true')
+}
+$('#collapse').onclick = () => {
+  const expandAll = $('#project').inert
+  all('.folder').forEach((button) => expand(button, expandAll))
+}
+function setExplorer(show) {
+  if (mobile.matches) {
+    explorer.hidden = false
+    if (show) drawer.showModal()
+    else drawer.close()
+  } else explorer.hidden = !show
+  all('[data-toggle="explorer"], #menu').forEach((b) => b.setAttribute('aria-expanded', show))
+}
+function layout() {
+  drawer.close()
+  if (mobile.matches) drawer.append(explorer)
+  else drawer.before(explorer)
+  setExplorer(!mobile.matches)
+}
+mobile.onchange = layout
+layout()
+drawer.onclose = () => $('#menu').setAttribute('aria-expanded', 'false')
+for (const button of all('[data-toggle="explorer"], #menu, #dismiss')) {
+  button.onclick = () => setExplorer(mobile.matches ? !drawer.open : explorer.hidden)
 }
 
-window.GITHUB_CONFIG = {
-  username: "meuNobre",
-  apiBaseUrl: "https://portfolio.discloud.app/api",
-  repos: ["Path-Planner-FRC-for-FLL", "wayne-industries-project"],
+const finder = $('#finder')
+const search = $('#finder input')
+const normalize = (text) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+function filter() {
+  const results = files.filter((file) =>
+    normalize(file.name + ' ' + file.keywords).includes(normalize(search.value.trim())),
+  )
+  $('#finder nav').innerHTML = results.map(fileLink).join('') || '<p>Nenhum arquivo encontrado.</p>'
+}
+search.oninput = filter
+finder.onkeydown = (e) => {
+  const links = all('#finder a')
+  if (e.key === 'Enter' && e.target === search) links[0]?.click()
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !links.length) return
+  e.preventDefault()
+  const index = links.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1)
+  if (index === -1) search.focus()
+  else links.at(index < 0 ? -1 : index % links.length).focus()
 }
 
-
-// Inicialização
-document.addEventListener("DOMContentLoaded", () => {
-  initializeHeaderButtons()
-  initializeNavigation()
-  initializeMetricsCounter()
-  initializeSnippets()
-  initializeEasterEggs()
-  initializeModal()
-  initializeContactForm()
-  initializeChartHover()
-  initializeExtrasFeatures() // Added initialization for extras features
-  addTerminalMessage("Sistema NobreIDE carregado com sucesso!")
+function showDialog(id) {
+  if (id === 'finder') {
+    search.value = ''
+    filter()
+  }
+  $('#' + id).showModal()
+}
+for (const button of all('[data-dialog]')) button.onclick = () => showDialog(button.dataset.dialog)
+for (const dialog of all('dialog')) {
+  if (!['drawer', 'finder'].includes(dialog.id)) {
+    const close = document.createElement('button')
+    close.className = 'tool close'
+    close.setAttribute('aria-label', 'Fechar')
+    close.innerHTML = icon('x')
+    close.onclick = () => dialog.close()
+    dialog.append(close)
+  }
+  dialog.onclick = (e) => {
+    if (e.target === dialog) {
+      const box = dialog.getBoundingClientRect()
+      if (
+        e.clientX < box.left ||
+        e.clientX > box.right ||
+        e.clientY < box.top ||
+        e.clientY > box.bottom
+      )
+        dialog.close()
+    }
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    if (!$('dialog[open]')) showDialog('finder')
+  }
 })
 
-function initializeHeaderButtons() {
-  const syncBtn = document.getElementById("syncBtn")
-  if (syncBtn) {
-    syncBtn.addEventListener("click", () => {
-      console.log("[NCode] 🔄 Botão de sincronização clicado")
-      addTerminalMessage("🔄 Sincronizando dados do GitHub...")
-      if (window.GitHubAPI && window.GitHubAPI.updateGitHubStats) {
-        window.GitHubAPI.updateGitHubStats()
-      } else {
-        console.error("[NCode] ❌ GitHubAPI não disponível")
-      }
-    })
-  }
-
-  const settingsBtn = document.getElementById("settingsBtn")
-  if (settingsBtn) {
-    settingsBtn.addEventListener("click", () => {
-      addTerminalMessage("⚙️ Abrindo configurações...")
-      openFile("extras") // Abre a aba de extras
-      setTimeout(() => {
-        const configModal = document.getElementById("configModal")
-        if (configModal) {
-          configModal.classList.add("active")
-        }
-      }, 100)
-    })
-  }
+function drawTabs() {
+  tabs.innerHTML = opened
+    .map(
+      (file) => `<div>${fileLink(file)}
+    <button aria-label="Fechar ${file.name}" data-close="${file.id}">${icon('x')}</button></div>`,
+    )
+    .join('')
+}
+function closeFile(id) {
+  const i = opened.findIndex((file) => file.id === id)
+  if (i < 0) return
+  opened.splice(i, 1)
+  drawTabs()
+  openFile(active === id ? ((opened[i] ?? opened[i - 1])?.id ?? 'empty') : active)
+  const target = $('#tabs [aria-current]') || $('#empty button')
+  target.focus({ preventScroll: true })
+}
+tabs.onclick = (e) => {
+  const button = e.target.closest('button')
+  if (button) closeFile(button.dataset.close)
+}
+tabs.onkeydown = (e) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Delete'].includes(e.key)) return
+  e.preventDefault()
+  const id = e.target.closest('div').querySelector('a').hash.slice(1)
+  if (e.key === 'Delete') return closeFile(id)
+  const index = opened.findIndex((file) => file.id === id)
+  const next = { Home: 0, End: -1, ArrowLeft: index - 1, ArrowRight: (index + 1) % opened.length }
+  openFile(opened.at(next[e.key]).id)
+  $('#tabs [aria-current]').focus({ preventScroll: true })
 }
 
-// Navegação
-function initializeNavigation() {
-  const fileItems = document.querySelectorAll(".tree-item.file")
-
-  fileItems.forEach((item) => {
-    item.addEventListener("click", () => {
-      const file = item.dataset.file
-      openFile(file)
-    })
+function openFile(id, record = true) {
+  const file = files.find((f) => f.id === id)
+  if (!file && id !== 'empty') return
+  restoreEditor()
+  const changed = active !== id
+  if (changed && active) {
+    const previous = files.find((f) => f.id === active)
+    if (previous) previous.scroll = editor.scrollTop
+  }
+  if (record && changed) {
+    trail.splice(++pointer, Infinity, id)
+    if (active && location.hash !== '#' + id) history.pushState(null, '', '#' + id)
+  }
+  active = id
+  if (file && !opened.includes(file)) {
+    opened.push(file)
+    drawTabs()
+  }
+  $('#back').disabled = pointer <= 0
+  $('#forward').disabled = pointer >= trail.length - 1
+  all('#views > section').forEach((section) => (section.hidden = section.id !== id))
+  all('#tabs a, #files a, .rail a').forEach((link) => {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
   })
-
-  const initialTab = document.querySelector('.tab[data-tab="home"]')
-  if (initialTab) {
-    initialTab.addEventListener("click", (e) => {
-      if (!e.target.classList.contains("tab-close")) {
-        switchToFile("home")
-      }
-    })
-
-    const closeBtn = initialTab.querySelector(".tab-close")
-    if (closeBtn) {
-      closeBtn.addEventListener("click", (e) => {
-        e.stopPropagation()
-        closeTab("home")
-      })
-    }
-  }
-}
-
-function openFile(fileName) {
-  const fileNames = {
-    home: "Dashboard.jsx",
-    stack: "TechStack.ts",
-    projects: "Projects.ts",
-    mentoria: "Mentoria.py",
-    about: "about-me.md",
-    network: "Network.tsx", // Added network file
-    extras: "Extras.js",
-  }
-
-  const icons = {
-    home: "🏠",
-    stack: "🔧",
-    projects: "💼",
-    mentoria: "🎓",
-    about: "📝",
-    network: "🤝", // Added network icon
-    extras: "🎯",
-  }
-
-  if (!state.openTabs.includes(fileName)) {
-    state.openTabs.push(fileName)
-    addTab(fileName, fileNames[fileName], icons[fileName])
-  }
-
-  switchToFile(fileName)
-  addTerminalMessage(`Aberto: ${fileNames[fileName]}`)
-}
-
-function addTab(fileName, displayName, icon) {
-  const tabsContainer = document.querySelector(".editor-tabs")
-  const tab = document.createElement("div")
-  tab.className = "tab"
-  tab.dataset.tab = fileName
-
-  tab.innerHTML = `
-    <span class="tab-icon">${icon}</span>
-    <span>${displayName}</span>
-    <button class="tab-close">×</button>
-  `
-
-  tabsContainer.appendChild(tab)
-
-  tab.addEventListener("click", (e) => {
-    if (!e.target.classList.contains("tab-close")) {
-      switchToFile(fileName)
-    }
+  $('#filename').innerHTML = file ? fileLabel(file) : 'Sem arquivo'
+  $('#lang').textContent = file?.language || ''
+  document.title = `${file?.name ?? 'NobreIDE'} · João Miguel Nobre Barros`
+  $('#tabs [aria-current]')?.parentElement.scrollIntoView({
+    inline: 'nearest',
+    block: 'nearest',
+    behavior: motion() && changed ? 'smooth' : 'instant',
   })
-
-  tab.querySelector(".tab-close").addEventListener("click", (e) => {
-    e.stopPropagation()
-    closeTab(fileName)
-  })
+  if (!changed) return
+  if (file)
+    all('[aria-controls="project"], [aria-controls="files"]').forEach((b) => expand(b, true))
+  editor.scrollTop = file?.scroll || 0
+  showRuler(file)
+  measure()
+  if (id === 'projects') loadActivity()
+  if (file) appendLine($('#log'), 'Aberto src/' + file.name)
 }
 
-function switchToFile(fileName) {
-  state.currentFile = fileName
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]')
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  const transferFocus = link.closest('dialog') || editor.contains(link)
+  $('dialog[open]')?.close()
+  if (link.hash !== '#editor') openFile(link.hash.slice(1))
+  if (transferFocus || link.hash === '#editor') editor.focus({ preventScroll: true })
+})
+function travel(step) {
+  const id = trail[pointer + step]
+  if (!id) return
+  pointer += step
+  history.pushState(null, '', '#' + id)
+  openFile(id, false)
+}
+$('#back').onclick = () => travel(-1)
+$('#forward').onclick = () => travel(1)
+window.onpopstate = () => openFile(location.hash.slice(1) || 'home')
+$('#logo').onclick = () => openFile('home')
 
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.classList.toggle("active", tab.dataset.tab === fileName)
-  })
-
-  document.querySelectorAll(".content-section").forEach((section) => {
-    section.classList.toggle("active", section.id === fileName)
-  })
+$('#seeActivity').onclick = () => {
+  const heading = $('#githubHeading')
+  heading.focus({ preventScroll: true })
+  heading.scrollIntoView({ behavior: motion() ? 'smooth' : 'instant', block: 'start' })
 }
 
-function closeTab(fileName) {
-  if (state.openTabs.length === 1) return
-
-  const tabIndex = state.openTabs.indexOf(fileName)
-  state.openTabs.splice(tabIndex, 1)
-
-  const tab = document.querySelector(`.tab[data-tab="${fileName}"]`)
-  if (tab) tab.remove()
-
-  if (state.currentFile === fileName) {
-    const newFile = state.openTabs[Math.max(0, tabIndex - 1)]
-    switchToFile(newFile)
-  }
+const demo = $('#feedbackDemo')
+const departments = all('#feedbackDemo input')
+function updateDemo() {
+  const done = departments.filter((input) => input.checked).length
+  demo.querySelector('output').textContent = [
+    '0 de 2 · Aguardando as duas avaliações.',
+    '1 de 2 · Falta a avaliação de ' +
+      departments.find((input) => !input.checked)?.parentElement.textContent.trim() +
+      '.',
+    '2 de 2 · Neste ponto, o bot gera o relatório em PNG.',
+  ][done]
 }
-
-// Metrics Counter
-function initializeMetricsCounter() {
-  const metricValues = document.querySelectorAll(".metric-value")
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        animateCounter(entry.target)
-        observer.unobserve(entry.target)
-      }
-    })
-  })
-
-  metricValues.forEach((el) => observer.observe(el))
+demo.onchange = updateDemo
+$('#restartDemo').onclick = () => {
+  departments.forEach((input) => (input.checked = input.defaultChecked))
+  updateDemo()
 }
-
-function animateCounter(element) {
-  const target = Number.parseInt(element.dataset.target)
-  const duration = 2000
-  const step = target / (duration / 16)
-  let current = 0
-
-  const timer = setInterval(() => {
-    current += step
-    if (current >= target) {
-      element.textContent = target + (element.textContent.includes("+") ? "+" : "")
-      clearInterval(timer)
-    } else {
-      element.textContent = Math.floor(current)
-    }
-  }, 16)
-}
-
-// Interactive Snippets
-function initializeSnippets() {
-  const snippetBtns = document.querySelectorAll(".snippet-btn")
-  const snippetDisplay = document.getElementById("snippetDisplay")
-
-  const snippets = {
-    fibonacci: `// Fibonacci com Memoização
-const fib = (n, memo = {}) => {
-  if (n in memo) return memo[n];
-  if (n <= 1) return n;
-  
-  memo[n] = fib(n - 1, memo) + fib(n - 2, memo);
-  return memo[n];
-};
-
-console.log(fib(10)); // 55`,
-
-    sorting: `// Quick Sort - O(n log n)
-function quickSort(arr) {
-  if (arr.length <= 1) return arr;
-  
-  const pivot = arr[Math.floor(arr.length / 2)];
-  const left = arr.filter(x => x < pivot);
-  const middle = arr.filter(x => x === pivot);
-  const right = arr.filter(x => x > pivot);
-  
-  return [...quickSort(left), ...middle, ...quickSort(right)];
-}
-
-const numbers = [64, 34, 25, 12, 22];
-console.log(quickSort(numbers));`,
-
-    binarySearch: `// Binary Search - O(log n)
-function binarySearch(arr, target) {
-  let left = 0;
-  let right = arr.length - 1;
-  
-  while (left <= right) {
-    const mid = Math.floor((left + right) / 2);
-    
-    if (arr[mid] === target) return mid;
-    if (arr[mid] < target) left = mid + 1;
-    else right = mid - 1;
-  }
-  
-  return -1; // Not found
-}
-
-const sorted = [1, 3, 5, 7, 9, 11];
-console.log(binarySearch(sorted, 7)); // 3`,
-  }
-
-  snippetBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const snippetName = btn.dataset.snippet
-
-      snippetBtns.forEach((b) => b.classList.remove("active"))
-      btn.classList.add("active")
-
-      snippetDisplay.innerHTML = `<pre><code>${snippets[snippetName]}</code></pre>`
-
-      addTerminalMessage(`📝 Snippet carregado: ${snippetName}`)
-    })
-  })
-}
-
-// Easter Eggs
-function initializeEasterEggs() {
-  // Easter Egg 1: Triple click no logo
-  let logoClicks = 0
-  const logo = document.querySelector(".logo")
-
-  logo.addEventListener("click", () => {
-    logoClicks++
-    if (logoClicks === 3) {
-      unlockEasterEgg(1)
-      logoClicks = 0
-    }
-    setTimeout(() => (logoClicks = 0), 1000)
-  })
-
-  // Easter Egg 2: Digitar "nobre" no terminal
-  let terminalSequence = ""
-  document.addEventListener("keypress", (e) => {
-    terminalSequence += e.key.toLowerCase()
-    if (terminalSequence.includes("nobre")) {
-      unlockEasterEgg(2)
-      terminalSequence = ""
-    }
-    if (terminalSequence.length > 10) {
-      terminalSequence = terminalSequence.slice(-5)
-    }
-  })
-
-  // Easter Egg 3: Konami Code (↑↑↓↓)
-  const sequence = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"]
-  let sequenceIndex = 0
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === sequence[sequenceIndex]) {
-      sequenceIndex++
-      if (sequenceIndex === sequence.length) {
-        unlockEasterEgg(3)
-        sequenceIndex = 0
-      }
-    } else {
-      sequenceIndex = 0
-    }
-  })
-
-  // Easter Egg 4: Clicar 5x no botão de sync
-  let syncClicks = 0
-  const syncBtn = document.getElementById("syncBtn")
-  if (syncBtn) {
-    syncBtn.addEventListener("click", () => {
-      syncClicks++
-      if (syncClicks === 5) {
-        unlockEasterEgg(4)
-        syncClicks = 0
-      }
-      setTimeout(() => (syncClicks = 0), 3000)
-    })
-  }
-
-  document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key === "D") {
-      e.preventDefault() // Previne comportamento padrão
-      unlockEasterEgg(5)
-    }
-  })
-
-  const easterEggBtn = document.getElementById("easterEggBtn")
-  easterEggBtn.addEventListener("click", () => {
-    openFile("extras")
-    addTerminalMessage("🎮 Desafio: Encontre todos os easter eggs!")
-  })
-}
-
-function unlockEasterEgg(eggNumber) {
-  const egg = document.getElementById(`egg${eggNumber}`)
-  if (!egg || egg.classList.contains("found")) return
-
-  egg.classList.add("found")
-  state.easterEggsFound++
-
-  const messages = {
-    1: "🎉 Easter Egg 1: Logo secreto desbloqueado! (3 cliques no logo)",
-    2: "🤖 Easter Egg 2: Código mestre encontrado! (Digite 'nobre')",
-    3: "⬆️⬆️⬇️⬇️ Easter Egg 3: Konami Code desbloqueado!",
-    4: "🔄 Easter Egg 4: Sincronizador master! (5 cliques no sync)",
-    5: "⌨️ Easter Egg 5: Atalho secreto! (Ctrl+Shift+D)", // Atualizado para Ctrl+Shift+D
-  }
-
-  egg.querySelector(".egg-status").textContent = "✓"
-
-  addTerminalMessage(messages[eggNumber])
-
-  if (state.easterEggsFound === 5) {
-    setTimeout(() => {
-      addTerminalMessage("🏆 CONQUISTA: Easter Egg Master!")
-      addTerminalMessage("💎 Todos os 5 segredos descobertos!")
-      triggerConfetti()
-    }, 500)
-  }
-}
-
-function triggerConfetti() {
-  const colors = ["#61dafb", "#98c379", "#e5c07b", "#c678dd", "#e06c75"]
-  const confettiCount = 100
-
-  for (let i = 0; i < confettiCount; i++) {
-    const confetti = document.createElement("div")
-    confetti.className = "confetti"
-    confetti.style.left = Math.random() * 100 + "vw"
-    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)]
-    confetti.style.animationDelay = Math.random() * 3 + "s"
-    confetti.style.animationDuration = Math.random() * 3 + 2 + "s"
-    document.body.appendChild(confetti)
-
-    setTimeout(() => confetti.remove(), 5000)
-  }
-}
-
-// Modal
-function initializeModal() {
-  const modal = document.getElementById("tipsModal")
-  const showBtn = document.getElementById("showTipsModal")
-  const closeBtn = document.querySelector(".modal-close")
-
-  showBtn.addEventListener("click", () => {
-    modal.classList.add("active")
-    addTerminalMessage("📖 Modal de dicas aberto")
-  })
-
-  closeBtn.addEventListener("click", () => {
-    modal.classList.remove("active")
-  })
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.classList.remove("active")
-    }
-  })
-}
-
-function initializeContactForm() {
-  const form = document.getElementById("contactForm")
-  const feedback = form.querySelector(".form-feedback")
-  const submitBtn = form.querySelector(".btn-submit")
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault()
-
-    // Get form data
-    const formData = {
-      name: document.getElementById("contactName").value,
-      email: document.getElementById("contactEmail").value,
-      subject: document.getElementById("contactSubject").value,
-      message: document.getElementById("contactMessage").value,
-    }
-
-    // Show loading state
-    submitBtn.classList.add("loading")
-    feedback.style.display = "none"
-
-    try {
-      const response = await fetch(
-        "https://api-send-email-sigma.vercel.app/api/contact",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            subject: formData.subject,
-            message: formData.message,
-            website: "",
-          }),
-        }
-      )
-
-       const result = await response.json()
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message)
-  }
-
-  feedback.className = "form-feedback success"
-  feedback.textContent =
-    "✅ Mensagem enviada com sucesso! Responderei em breve."
-  feedback.style.display = "block"
-
-  form.reset()
-
-  addTerminalMessage(`📧 Novo lead recebido de ${formData.name}`)
-
-} catch (error) {
-  feedback.className = "form-feedback error"
-  feedback.textContent =
-    "❌ Erro ao enviar mensagem. Tente novamente mais tarde."
-  feedback.style.display = "block"
-
-  console.error(error)
-  addTerminalMessage("❌ Erro ao enviar mensagem")
-} finally {
-      // Remove loading state
-      submitBtn.classList.remove("loading")
-
-      // Hide feedback after 5 seconds
-      setTimeout(() => {
-        feedback.style.display = "none"
-      }, 5000)
-    }
-  })
-}
-
-function initializeChartHover() {
-  // Será adicionado dinamicamente quando as barras forem criadas
-  console.log("[NCode] 📊 Inicializador de hover do gráfico carregado")
-}
-
-function renderActivityChart(activityData) {
-  console.log("[NCode] 📊 ========== RENDERIZANDO GRÁFICO DE ATIVIDADE ==========")
-  console.log("[NCode] 📊 Dados recebidos:", activityData)
-  console.log("[NCode] 📊 Número de meses:", activityData.length)
-
-  const chartContainer = document.getElementById("activityChartContainer")
-  console.log("[NCode] 📊 Container do gráfico encontrado:", chartContainer ? "SIM" : "NÃO")
-
-  if (!chartContainer) {
-    console.error("[NCode] ❌ Container do gráfico não encontrado")
-    return
-  }
-
-  // Clear existing bars
-  chartContainer.innerHTML = ""
-  console.log("[NCode] 📊 Container limpo")
-
-  // Get max commits for scaling
-  const maxCommits = Math.max(...activityData.map((d) => d.commits), 1)
-  console.log("[NCode] 📊 Máximo de commits para escala:", maxCommits)
-
-  // Create bars for each month
-  activityData.forEach((monthData, index) => {
-    const bar = document.createElement("div")
-    bar.className = "activity-bar"
-
-    const heightPercent = Math.max((monthData.commits / maxCommits) * 100, 5)
-    bar.style.height = `${heightPercent}%`
-    bar.dataset.month = monthData.month
-    bar.dataset.commits = monthData.commits
-
-    console.log(`[NCode] 📊 Criando barra ${index + 1}:`, {
-      month: monthData.month,
-      commits: monthData.commits,
-      height: heightPercent + "%",
-    })
-
-    chartContainer.appendChild(bar)
-
-    // Add hover listener
-    bar.addEventListener("mouseenter", () => {
-      console.log("[NCode] 📊 Hover no gráfico:", monthData.month, "-", monthData.commits, "commits")
-      addTerminalMessage(`📊 ${monthData.month}: ${monthData.commits} commits`)
-    })
-  })
-
-  console.log("[NCode] 📊 Total de barras criadas:", chartContainer.children.length)
-  console.log("[NCode] 📊 ========== GRÁFICO RENDERIZADO COM SUCESSO ==========")
-  addTerminalMessage("📊 Gráfico de atividade atualizado com dados do GitHub")
-}
-
-// Make renderActivityChart available globally
-window.renderActivityChart = renderActivityChart
-
-// Extras Features Initialization
-function initializeExtrasFeatures() {
-  console.log("[NCode] 🎮 Inicializando recursos extras...")
-
-  // Theme Customizer
-  initializeThemeCustomizer()
-
-  // Sound Effects
-  initializeSoundEffects()
-
-  // Performance Monitor
-  initializePerformanceMonitor()
-
-  // Config Modal
-  initializeConfigModal()
-
-  console.log("[NCode] ✅ Recursos extras carregados")
-}
-
-// Theme Customizer
-function initializeThemeCustomizer() {
-  const themeBtns = document.querySelectorAll(".theme-btn")
-
-  themeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = btn.dataset.theme
-      applyTheme(theme)
-
-      themeBtns.forEach((b) => b.classList.remove("active"))
-      btn.classList.add("active")
-
-      addTerminalMessage(`🎨 Tema alterado para: ${theme}`)
-    })
-  })
-}
-
-function applyTheme(theme) {
-  const root = document.documentElement
-
-  const themes = {
-    default: {
-      primary: "#61dafb",
-      secondary: "#98c379",
-      accent: "#e5c07b",
-    },
-    purple: {
-      primary: "#c678dd",
-      secondary: "#e06c75",
-      accent: "#d19a66",
-    },
-    matrix: {
-      primary: "#00ff00",
-      secondary: "#00cc00",
-      accent: "#009900",
-    },
-    sunset: {
-      primary: "#ff6b6b",
-      secondary: "#ffd166",
-      accent: "#f77f00",
-    },
-  }
-
-  const colors = themes[theme]
-  if (colors) {
-    root.style.setProperty("--neon-blue", colors.primary)
-    root.style.setProperty("--neon-green", colors.secondary)
-    root.style.setProperty("--neon-orange", colors.accent)
-  }
-}
-
-// Sound Effects
-function initializeSoundEffects() {
-  const soundToggle = document.getElementById("soundToggle")
-  const testSoundBtn = document.getElementById("testSound")
-
-  let soundEnabled = false
-
-  if (soundToggle) {
-    soundToggle.addEventListener("change", (e) => {
-      soundEnabled = e.target.checked
-      addTerminalMessage(`🔊 Sons ${soundEnabled ? "ativados" : "desativados"}`)
-    })
-  }
-
-  if (testSoundBtn) {
-    testSoundBtn.addEventListener("click", () => {
-      if (soundEnabled) {
-        playSound("click")
-        addTerminalMessage("🔊 Som de teste reproduzido!")
-      } else {
-        addTerminalMessage("⚠️ Ative os sons primeiro!")
-      }
-    })
-  }
-}
-
-function playSound(type) {
-  // Simple beep usando Web Audio API
-  const audioContext = new (window.AudioContext || window.webkitAudioContext)()
-  const oscillator = audioContext.createOscillator()
-  const gainNode = audioContext.createGain()
-
-  oscillator.connect(gainNode)
-  gainNode.connect(audioContext.destination)
-
-  oscillator.frequency.value = type === "click" ? 800 : 400
-  oscillator.type = "sine"
-
-  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime)
-  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1)
-
-  oscillator.start(audioContext.currentTime)
-  oscillator.stop(audioContext.currentTime + 0.1)
-}
-
-// Performance Monitor
-function initializePerformanceMonitor() {
-  const fpsCounter = document.getElementById("fpsCounter")
-  const memoryUsage = document.getElementById("memoryUsage")
-  const loadTime = document.getElementById("loadTime")
-  const runTestBtn = document.getElementById("runPerformanceTest")
-
-  // Calculate load time
-  if (loadTime) {
-    const perfData = performance.timing
-    const pageLoadTime = perfData.loadEventEnd - perfData.navigationStart
-    loadTime.textContent = `${(pageLoadTime / 1000).toFixed(2)}s`
-  }
-
-  // FPS Counter
-  let fps = 0
-  let lastTime = performance.now()
-  let frames = 0
-
-  function updateFPS() {
-    frames++
-    const currentTime = performance.now()
-
-    if (currentTime >= lastTime + 1000) {
-      fps = Math.round((frames * 1000) / (currentTime - lastTime))
-      if (fpsCounter) {
-        fpsCounter.textContent = fps
-      }
-      frames = 0
-      lastTime = currentTime
-    }
-
-    requestAnimationFrame(updateFPS)
-  }
-
-  updateFPS()
-
-  // Memory usage (se disponível)
-  if (performance.memory && memoryUsage) {
-    setInterval(() => {
-      const used = performance.memory.usedJSHeapSize / 1048576
-      memoryUsage.textContent = `${used.toFixed(1)} MB`
-    }, 2000)
-  }
-
-  // Run performance test
-  if (runTestBtn) {
-    runTestBtn.addEventListener("click", () => {
-      addTerminalMessage("🚀 Executando teste de performance...")
-
-      setTimeout(() => {
-        const metrics = {
-          fps: fps,
-          memory: performance.memory ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MB` : "N/A",
-          loadTime: loadTime ? loadTime.textContent : "N/A",
-        }
-
-        addTerminalMessage(`📊 FPS: ${metrics.fps} | Memória: ${metrics.memory} | Load: ${metrics.loadTime}`)
-        addTerminalMessage("✅ Teste concluído!")
-      }, 1000)
-    })
-  }
-}
-
-// Config Modal
-function initializeConfigModal() {
-  const configModal = document.getElementById("configModal")
-  const closeBtn = configModal?.querySelector(".modal-close")
-  const refreshGitHubBtn = document.getElementById("refreshGitHub")
-
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      configModal.classList.remove("active")
-      addTerminalMessage("⚙️ Configurações fechadas")
-    })
-  }
-
-  if (configModal) {
-    configModal.addEventListener("click", (e) => {
-      if (e.target === configModal) {
-        configModal.classList.remove("active")
-      }
-    })
-  }
-
-  if (refreshGitHubBtn) {
-    refreshGitHubBtn.addEventListener("click", () => {
-      addTerminalMessage("🔄 Atualizando dados do GitHub...")
-      if (window.GitHubAPI && window.GitHubAPI.updateGitHubStats) {
-        window.GitHubAPI.updateGitHubStats()
-      }
-    })
-  }
-
-  // Config toggles
-  const animationsToggle = document.getElementById("animationsToggle")
-  const particlesToggle = document.getElementById("particlesToggle")
-  const highContrastToggle = document.getElementById("highContrastToggle")
-  const reducedMotionToggle = document.getElementById("reducedMotionToggle")
-
-  if (animationsToggle) {
-    animationsToggle.addEventListener("change", (e) => {
-      document.body.classList.toggle("no-animations", !e.target.checked)
-      addTerminalMessage(`🎬 Animações ${e.target.checked ? "ativadas" : "desativadas"}`)
-    })
-  }
-
-  if (highContrastToggle) {
-    highContrastToggle.addEventListener("change", (e) => {
-      document.body.classList.toggle("high-contrast", e.target.checked)
-      addTerminalMessage(`🎨 Alto contraste ${e.target.checked ? "ativado" : "desativado"}`)
-    })
-  }
-
-  if (reducedMotionToggle) {
-    reducedMotionToggle.addEventListener("change", (e) => {
-      document.body.classList.toggle("reduced-motion", e.target.checked)
-      addTerminalMessage(`🐌 Movimento reduzido ${e.target.checked ? "ativado" : "desativado"}`)
-    })
-  }
-}
-
-// Terminal
-function addTerminalMessage(message) {
-  const terminal = document.querySelector(".terminal-content")
-  const line = document.createElement("div")
-  line.className = "terminal-line"
-  line.innerHTML = `
-    <span class="terminal-prompt">nobre@portfolio:~$</span>
-    <span class="terminal-text">${message}</span>
-  `
-
-  const lastLine = terminal.querySelector(".terminal-line:last-child")
-  if (lastLine) {
-    const cursor = lastLine.querySelector(".terminal-cursor")
-    if (cursor) cursor.remove()
-  }
-
-  terminal.appendChild(line)
-
-  const newLine = document.createElement("div")
-  newLine.className = "terminal-line"
-  newLine.innerHTML = `
-    <span class="terminal-prompt">nobre@portfolio:~$</span>
-    <span class="terminal-text terminal-cursor">_</span>
-  `
-  terminal.appendChild(newLine)
-
-  terminal.scrollTop = terminal.scrollHeight
-
-  while (terminal.children.length > 50) {
-    terminal.removeChild(terminal.firstChild)
-  }
-}
+updateDemo()
+
+initPreferences()
+const unlock = initExtras()
+const restoreEditor = initTerminal(openFile, unlock)
+initContact()
+drawTabs()
+const initial = location.hash.slice(1)
+openFile(files.some((f) => f.id === initial) ? initial : 'home')
+$('#sync').onclick = $('#refresh').onclick = () => sync(true)
+sync()

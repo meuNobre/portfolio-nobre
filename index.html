@@ -1,870 +1,784 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nobre - Developer Portfolio</title>
-    <meta name="description" content="João Miguel Nobre Barros - Fullstack Developer">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="components.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" href="./assets/favicon.ico" type="image/x-icon">
-</head>
-<body>
-    <!-- IDE Header -->
-    <header class="ide-header">
-        <div class="header-left">
-            <div class="logo">
-                <span class="logo-icon">{ N }</span>
-                <span class="logo-text">NobreIDE</span>
-            </div>
-            <div class="menu-bar">
-                <span>File</span>
-                <span>Edit</span>
-                <span>View</span>
-                <span>Navigate</span>
-                <span>Code</span>
-            </div>
-        </div>
-        <div class="header-center">
-            <span class="project-name">NobrePortfolio.main</span>
-        </div>
-        <div class="header-right">
-            <div class="header-actions">
-                <button class="icon-btn" id="easterEggBtn" title="Desafios e Easter Eggs">🎮</button>
-                <button class="icon-btn" id="syncBtn" title="Sincronizar dados do GitHub">🔄</button>
-                <button class="icon-btn" id="settingsBtn" title="Configurações do portfólio">⚙️</button>
-            </div>
-        </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#10131c" />
+    <title>João Miguel Nobre Barros · NobreIDE</title>
+    <meta
+      name="description"
+      content="João Miguel Nobre Barros, desenvolvedor full stack em Fortaleza. Sites, sistemas de vendas, automações e integrações sob medida. Conheça meu trabalho e peça um orçamento."
+    />
+    <link rel="icon" href="assets/nobre.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/manrope.woff2" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="assets/fonts/jetbrains-mono.woff2"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="components.css" />
+    <script src="assets/vendor/prism.min.js" data-manual defer></script>
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#editor">Ir para o editor</a>
+    <header>
+      <button id="menu" class="tool mobile" aria-label="Abrir explorador" aria-controls="explorer">
+        <i data-icon="menu"></i>
+      </button>
+      <button id="logo" aria-label="NobreIDE, abrir Dashboard">
+        <img src="assets/nobre.svg" alt="" width="29" height="29" /><span
+          >Nobre<strong>IDE</strong></span
+        >
+      </button>
+      <div class="navigation">
+        <button class="tool desktop" id="back" aria-label="Voltar">
+          <i data-icon="arrow-left"></i>
+        </button>
+        <button class="tool desktop" id="forward" aria-label="Avançar">
+          <i data-icon="arrow-right"></i>
+        </button>
+        <button class="search" data-dialog="finder" aria-label="Buscar arquivos">
+          <i data-icon="search"></i><span>Buscar arquivos…</span><kbd>Ctrl K</kbd>
+        </button>
+      </div>
+      <div class="tools">
+        <button class="tool desktop" data-toggle="explorer" aria-label="Alternar explorador">
+          <i data-icon="panel-left"></i>
+        </button>
+        <button class="tool" data-toggle="terminal" aria-label="Alternar terminal">
+          <i data-icon="panel-bottom"></i>
+        </button>
+        <button class="tool" data-dialog="settings" aria-label="Configurações">
+          <i data-icon="settings"></i>
+        </button>
+      </div>
     </header>
-
-    <!-- Main Container -->
-    <div class="ide-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <span>📁 Project</span>
-            </div>
-            <nav class="file-tree">
-                <div class="tree-item expanded">
-                    <span class="tree-icon">📂</span>
-                    <span>NobrePortfolio</span>
+    <div id="workspace">
+      <nav class="rail desktop" aria-label="Atividades">
+        <button data-toggle="explorer" aria-label="Explorador"><i data-icon="files"></i></button>
+        <button data-dialog="finder" aria-label="Pesquisar"><i data-icon="search"></i></button>
+        <a href="#projects" aria-label="Projetos"><i data-icon="git-branch"></i></a>
+        <a href="#stack" aria-label="Tecnologias"><i data-icon="blocks"></i></a>
+        <a href="#extras" aria-label="Extras e easter eggs"><i data-icon="gamepad-2"></i></a>
+        <div class="spacer"></div>
+        <a href="#network" aria-label="Contato"><i data-icon="mail"></i></a>
+        <a href="#about" aria-label="Sobre mim"><i data-icon="circle-user-round"></i></a>
+      </nav>
+      <aside id="explorer" aria-label="Explorador de arquivos">
+        <div class="panel-heading">
+          Explorer
+          <button id="collapse" class="tool" aria-label="Recolher pastas">
+            <i data-icon="list-collapse"></i>
+          </button>
+          <button class="tool mobile" id="dismiss" aria-label="Fechar explorador">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <button class="folder root" aria-expanded="true" aria-controls="project">
+          <i data-icon="chevron-right"></i>NobrePortfolio
+        </button>
+        <div class="branch" id="project">
+          <div>
+            <button class="folder src" aria-expanded="true" aria-controls="files">
+              <i data-icon="chevron-right"></i><i data-icon="folder-open"></i>src
+            </button>
+            <div class="branch" id="files"><nav aria-label="Arquivos"></nav></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <button class="folder root" aria-expanded="true" aria-controls="links">
+          <i data-icon="chevron-right"></i>Links
+        </button>
+        <div class="branch" id="links">
+          <nav aria-label="Redes sociais">
+            <a href="https://github.com/meuNobre"
+              ><i data-icon="github"></i>GitHub<i data-icon="arrow-up-right"></i
+            ></a>
+            <a href="https://linkedin.com/in/joao-miguel-nobre"
+              ><i data-icon="linkedin"></i>LinkedIn<i data-icon="arrow-up-right"></i
+            ></a>
+            <a href="https://instagram.com/nobredoscodigos"
+              ><i data-icon="instagram"></i>Instagram<i data-icon="arrow-up-right"></i
+            ></a>
+          </nav>
+        </div>
+      </aside>
+      <dialog id="drawer" aria-label="Explorador"></dialog>
+      <div id="workbench">
+        <nav id="tabs" aria-label="Abas abertas"></nav>
+        <nav class="crumbs" aria-label="Caminho do arquivo">
+          <button data-toggle="explorer">NobrePortfolio</button><i data-icon="chevron-right"></i>
+          <button data-dialog="finder">src</button><i data-icon="chevron-right"></i>
+          <span id="filename"></span>
+        </nav>
+        <main tabindex="-1" id="editor" aria-label="Editor">
+          <div class="page">
+            <div id="lines" role="group" aria-label="Linhas"></div>
+            <div id="views">
+              <section id="home">
+                <div class="hero">
+                  <img
+                    src="assets/fortaleza.webp"
+                    width="1536"
+                    height="1024"
+                    alt="João Miguel sorrindo, com fones e notebook na orla de Fortaleza, em pixel art"
+                    fetchpriority="high"
+                  />
+                  <div class="stars" aria-hidden="true"></div>
+                  <div class="intro">
+                    <p class="role"><span>Desenvolvedor Full Stack</span></p>
+                    <h1>João Miguel<br />Nobre Barros</h1>
+                    <p class="pitch">
+                      Crio sites para atrair clientes e sistemas para organizar pedidos, vendas e
+                      atendimento.
+                    </p>
+                    <div class="meta">
+                      <span><i data-icon="map-pin"></i> Fortaleza, CE</span
+                      ><span><i data-icon="code-xml"></i>8 anos de código</span>
+                    </div>
+                    <div class="actions">
+                      <a class="primary" href="#network"
+                        ><i data-icon="message-square"></i>Pedir orçamento</a
+                      >
+                      <a class="button" href="#projects"
+                        ><i data-icon="folder-git-2"></i>Ver projetos</a
+                      >
+                    </div>
+                  </div>
                 </div>
-                <div class="tree-children">
-                    <div class="tree-item file" data-file="home">
-                        <span class="tree-icon">🏠</span>
-                        <span>Dashboard.jsx</span>
-                    </div>
-                    <div class="tree-item file" data-file="stack">
-                        <span class="tree-icon">🔧</span>
-                        <span>TechStack.ts</span>
-                    </div>
-                    <div class="tree-item file" data-file="projects">
-                        <span class="tree-icon">💼</span>
-                        <span>Projects.ts</span>
-                    </div>
-                    <div class="tree-item file" data-file="mentoria">
-                        <span class="tree-icon">🎓</span>
-                        <span>Mentoria.py</span>
-                    </div>
-                    <div class="tree-item file" data-file="about">
-                        <span class="tree-icon">📝</span>
-                        <span>about-me.md</span>
-                    </div>
-                    <div class="tree-item file" data-file="network">
-                        <span class="tree-icon">🤝</span>
-                        <span>Network.tsx</span>
-                    </div>
-                    <div class="tree-item file" data-file="extras">
-                        <span class="tree-icon">🎯</span>
-                        <span>Extras.js</span>
-                    </div>
+                <div class="services">
+                  <h2><i data-icon="layers"></i>Como posso ajudar</h2>
+                  <div class="grid">
+                    <article>
+                      <i data-icon="globe"></i>
+                      <h3>
+                        <a href="#network" data-quote="Site ou landing page"
+                          >Sites e landing pages</a
+                        >
+                      </h3>
+                      <p>Leve o cliente do site até o seu WhatsApp.</p>
+                    </article>
+                    <article>
+                      <i data-icon="panels-top-left"></i>
+                      <h3><a href="#network" data-quote="Sistema web">Sistemas web</a></h3>
+                      <p>Acompanhe clientes, vendas e estoque em um só painel.</p>
+                    </article>
+                    <article>
+                      <i data-icon="zap"></i>
+                      <h3><a href="#network" data-quote="Automação">Automações</a></h3>
+                      <p>Envie avisos e confirmações sem trabalho manual.</p>
+                    </article>
+                    <article>
+                      <i data-icon="unplug"></i>
+                      <h3>
+                        <a href="#network" data-quote="Integração de sistemas">Integrações</a>
+                      </h3>
+                      <p>Conecte a loja ao seu sistema sem redigitar os pedidos.</p>
+                    </article>
+                  </div>
                 </div>
-            </nav>
-        </aside>
-
-        <!-- Editor Area -->
-        <main class="editor-area">
-            <!-- Tabs -->
-            <div class="editor-tabs">
-                <div class="tab active" data-tab="home">
-                    <span class="tab-icon">🏠</span>
-                    <span>Dashboard.jsx</span>
-                    <button class="tab-close">×</button>
+              </section>
+              <section id="stack" hidden>
+                <h1>Tecnologias</h1>
+                <p>
+                  Estas são as ferramentas que uso para construir um projeto, da primeira tela à
+                  integração com o banco de dados.
+                </p>
+                <div class="stack">
+                  <div>
+                    <h2>Linguagens</h2>
+                    <ul>
+                      <li>
+                        <img
+                          src="assets/tech/python.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Python
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/javascript.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />JavaScript
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/java.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Java
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h2>Interfaces</h2>
+                    <ul>
+                      <li>
+                        <img
+                          src="assets/tech/html5.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />HTML
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/css3.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />CSS
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/flet.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Flet
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h2>Backend e bots</h2>
+                    <ul>
+                      <li>
+                        <img
+                          src="assets/tech/nodejs.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Node.js
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/flask.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Flask
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/discord.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Discord.js
+                      </li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h2>Dados e integrações</h2>
+                    <ul>
+                      <li>
+                        <img
+                          src="assets/tech/mysql.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />MySQL
+                      </li>
+                      <li><i data-icon="unplug"></i>APIs</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h2>Versionamento</h2>
+                    <ul>
+                      <li>
+                        <img
+                          src="assets/tech/git.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />Git
+                      </li>
+                      <li>
+                        <img
+                          src="assets/tech/github.svg"
+                          alt=""
+                          width="32"
+                          height="32"
+                          loading="lazy"
+                        />GitHub
+                      </li>
+                    </ul>
+                  </div>
                 </div>
+                <div class="actions">
+                  <a href="#projects" class="button">Ver projetos<i data-icon="arrow-right"></i></a
+                  ><a href="#network">Pedir orçamento<i data-icon="message-square"></i></a>
+                </div>
+              </section>
+              <section id="projects" hidden>
+                <div class="project-heading">
+                  <h1>Projetos em destaque</h1>
+                  <button id="seeActivity">
+                    <i data-icon="github"></i>Atividade no GitHub<i data-icon="arrow-down"></i>
+                  </button>
+                </div>
+                <div class="cards">
+                  <article data-repo="relatorios-equipe">
+                    <h2><i data-icon="clipboard-check"></i>MyFeedback</h2>
+                    <code>Node.js · FastAPI · SQLite</code>
+                    <p>
+                      Quando uma pessoa trabalha em duas equipes, quem confere se as duas já
+                      enviaram o feedback? Criei um bot que acompanha as avaliações no Discord e
+                      gera o relatório em imagem assim que a última chega.
+                    </p>
+                    <div class="actions">
+                      <button data-dialog="feedbackDemo">
+                        Simular ciclo<i data-icon="play"></i>
+                      </button>
+                      <a
+                        href="https://github.com/meuNobre/relatorios-equipe"
+                        aria-label="Ver código de MyFeedback no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com MyFeedback"
+                        aria-label="Pedir orçamento de projeto parecido com MyFeedback"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                  <article data-repo="brasil-copa-2026">
+                    <h2><i data-icon="trophy"></i>Bolão da Copa 2026</h2>
+                    <code>JavaScript · Node.js · Prisma</code>
+                    <p>
+                      Cada participante escolhe o campeão e dá seus palpites para os jogos. A API
+                      calcula os pontos dos placares e atualiza o ranking à medida que as partidas
+                      terminam.
+                    </p>
+                    <div class="actions">
+                      <a href="https://brasil-copa-2026-five.vercel.app/"
+                        >Ver site<i data-icon="arrow-up-right"></i></a
+                      ><a href="https://github.com/meuNobre/brasil-copa-2026-api">API</a>
+                      <a
+                        href="https://github.com/meuNobre/brasil-copa-2026"
+                        aria-label="Ver código de Bolão da Copa 2026 no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com o bolão da Copa"
+                        aria-label="Pedir orçamento de projeto parecido com Bolão da Copa 2026"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                  <article data-repo="wayne-industries-project">
+                    <h2><i data-icon="chart-no-axes-combined"></i>Gestão de recursos</h2>
+                    <code>Flask · MySQL · JavaScript</code>
+                    <p>
+                      Desenvolvi um painel de controle para a empresa fictícia Wayne Industries.
+                      Funcionários, gestores e administradores têm permissões diferentes para
+                      consultar recursos, alterar cadastros e gerenciar acessos.
+                    </p>
+                    <div class="actions">
+                      <a href="https://wayne-industries-project.vercel.app/"
+                        >Ver site<i data-icon="arrow-up-right"></i
+                      ></a>
+                      <a
+                        href="https://github.com/meuNobre/wayne-industries-project"
+                        aria-label="Ver código de Gestão de recursos no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com o painel de gestão"
+                        aria-label="Pedir orçamento de projeto parecido com Gestão de recursos"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                  <article data-repo="cloud-discord-rh-bot">
+                    <h2><i data-icon="messages-square"></i>Cloud Bot para seleção</h2>
+                    <code>Node.js · Discord.js</code>
+                    <p>
+                      Automatizei os convites de um processo seletivo no Discord. O candidato
+                      aceita, recusa ou pede suporte pela própria mensagem. A equipe acompanha o
+                      status dos convites e os chamados.
+                    </p>
+                    <div class="actions">
+                      <a href="https://github.com/meuNobre/cloud-discord-bot-web"
+                        >Painel<i data-icon="github"></i
+                      ></a>
+                      <a
+                        href="https://github.com/meuNobre/cloud-discord-rh-bot"
+                        aria-label="Ver código de Cloud Bot para seleção no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com Cloud Bot no Discord"
+                        aria-label="Pedir orçamento de projeto parecido com Cloud Bot para seleção"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                  <article data-repo="LibraryManager">
+                    <h2><i data-icon="library-big"></i>LibraryManager</h2>
+                    <code>Python · MySQL</code>
+                    <p>
+                      Quem está com o livro e quando ele volta? Montei um sistema de biblioteca que
+                      relaciona leitores, exemplares e prazos. O empréstimo e a devolução atualizam
+                      a disponibilidade do livro.
+                    </p>
+                    <div class="actions">
+                      <a
+                        href="https://github.com/meuNobre/LibraryManager"
+                        aria-label="Ver código de LibraryManager no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com LibraryManager"
+                        aria-label="Pedir orçamento de projeto parecido com LibraryManager"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                  <article data-repo="Path-Planner-FRC-for-FLL">
+                    <h2><i data-icon="route"></i>Path Planner para FLL</h2>
+                    <code>React · Next.js · Python</code>
+                    <p>
+                      Para testar uma ideia sem precisar da mesa de competição, adaptei um
+                      planejador de trajetórias. A equipe desenha o caminho na tela e exporta o
+                      código Python para o SPIKE Prime.
+                    </p>
+                    <div class="actions">
+                      <a href="https://path-planner-frc-for-fll.vercel.app/"
+                        >Abrir editor<i data-icon="arrow-up-right"></i
+                      ></a>
+                      <a
+                        href="https://github.com/meuNobre/Path-Planner-FRC-for-FLL"
+                        aria-label="Ver código de Path Planner para FLL no GitHub"
+                        ><i data-icon="github"></i>Código</a
+                      >
+                      <a
+                        href="#network"
+                        data-quote="Projeto parecido com Path Planner"
+                        aria-label="Pedir orçamento de projeto parecido com Path Planner para FLL"
+                        >Quero algo parecido<i data-icon="arrow-right"></i
+                      ></a>
+                    </div>
+                  </article>
+                </div>
+                <h2 id="githubHeading" tabindex="-1">
+                  <i data-icon="github"></i>Atividade no GitHub
+                </h2>
+                <p id="repoStats">Consultando repositórios…</p>
+                <figure id="activity" hidden>
+                  <figcaption></figcaption>
+                  <small id="calendarDate"></small>
+                  <div
+                    class="calendar"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Calendário de contribuições. Use as setas para consultar os dias."
+                  ></div>
+                  <div class="legend">
+                    <output id="dayInfo"></output
+                    ><span>Menos <i></i><i></i><i></i><i></i><i></i> Mais</span>
+                  </div>
+                </figure>
+                <a href="https://github.com/meuNobre"
+                  >Ver perfil completo<i data-icon="arrow-up-right"></i
+                ></a>
+              </section>
+              <section id="mentoria" hidden>
+                <h1>Mentoria de robótica</h1>
+                <p>
+                  Acompanho equipes na preparação para a etapa nacional da FIRST LEGO League. Na
+                  pista, a gente testa uma missão de cada vez.
+                </p>
+                <div class="cards" id="teams"></div>
+                <h2>Recursos para as equipes</h2>
+                <div class="actions">
+                  <a
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSfnpKDW0rpQE3XSvJRbq4I7VUhD2dS1gzIbUpuKy4Ts9FLAyw/viewform?usp=send_form"
+                    >Manual de Python FLL<i data-icon="arrow-up-right"></i></a
+                  ><a href="https://instagram.com/nobredoscodigos"
+                    >@nobredoscodigos<i data-icon="instagram"></i></a
+                  ><button class="button" data-dialog="tips">Dicas de mentoria</button>
+                </div>
+              </section>
+              <section id="about" hidden>
+                <h1>Oi, eu sou o João Miguel.</h1>
+                <p>
+                  Sou de Fortaleza e comecei a programar aos 8 anos. Hoje estudo Desenvolvimento de
+                  Sistemas e trabalho com sites, sistemas web e automações.
+                </p>
+                <h2>O que eu gosto de resolver</h2>
+                <p>
+                  Gosto de pegar uma tarefa que alguém repete todo dia e descobrir o que dá para
+                  simplificar. Num processo seletivo pelo Discord, por exemplo, criei um bot para
+                  enviar convites e abrir um canal de suporte quando o candidato precisa de ajuda.
+                </p>
+                <h2>Como penso o seu projeto</h2>
+                <p>
+                  Se você quer um site, minha primeira pergunta é o que o cliente precisa conseguir
+                  fazer ali. Pedir um orçamento? Escolher um serviço? Falar com a equipe? Essa
+                  resposta guia o que vai para a tela e o que acontece depois do clique.
+                </p>
+                <h2>Além dos projetos</h2>
+                <p>
+                  Também sou mentor de equipes da FIRST LEGO League. Na pista, ajudo os alunos a
+                  testar uma ideia, entender onde o código falhou e tentar de novo. Reuni parte
+                  dessas experiências em um manual de Python.
+                </p>
+                <div class="actions">
+                  <a href="#network" class="primary">Pedir orçamento</a
+                  ><a href="#projects" class="button">Ver projetos</a
+                  ><a href="#mentoria">Conhecer as equipes<i data-icon="arrow-right"></i></a>
+                </div>
+              </section>
+              <section id="network" hidden>
+                <h1>Vamos falar do seu projeto?</h1>
+                <p>
+                  Para pedir um orçamento, me conte o que você vende, o que precisa resolver e se já
+                  tem um prazo em mente.
+                </p>
+                <div class="contact">
+                  <form id="contactForm" novalidate>
+                    <label
+                      >Nome<input name="name" required maxlength="100" autocomplete="name"
+                    /></label>
+                    <label
+                      >E-mail<input
+                        name="email"
+                        type="email"
+                        required
+                        maxlength="254"
+                        autocomplete="email"
+                        spellcheck="false"
+                    /></label>
+                    <label
+                      >Assunto<input name="subject" required maxlength="150" autocomplete="off"
+                    /></label>
+                    <label
+                      >Mensagem<textarea
+                        name="message"
+                        placeholder="Ex. Tenho uma loja e quero receber pedidos pelo site…"
+                        required
+                        maxlength="4000"
+                        rows="4"
+                      ></textarea>
+                    </label>
+                    <button class="primary">
+                      <i data-icon="send"></i><span>Enviar mensagem</span>
+                    </button>
+                    <p id="feedback"></p>
+                  </form>
+                  <address>
+                    <a href="mailto:nobrecoding@gmail.com"
+                      ><i data-icon="mail"></i>nobrecoding@gmail.com</a
+                    >
+                    <a href="https://instagram.com/nobredoscodigos"
+                      ><i data-icon="instagram"></i>@nobredoscodigos</a
+                    >
+                    <a href="https://github.com/meuNobre"><i data-icon="github"></i>meuNobre</a>
+                    <a href="https://linkedin.com/in/joao-miguel-nobre"
+                      ><i data-icon="linkedin"></i>João Miguel Nobre</a
+                    >
+                    <span><i data-icon="map-pin"></i>Fortaleza, CE, Brasil</span>
+                  </address>
+                </div>
+              </section>
+              <section id="extras" hidden>
+                <h1>Extras</h1>
+                <h2>Temas</h2>
+                <div class="themes"></div>
+                <h2>Trechos de código</h2>
+                <div id="snippets" class="actions"></div>
+                <pre tabindex="0" aria-label="Código JavaScript"><code id="code"></code></pre>
+                <div class="actions">
+                  <button id="run" class="button"><i data-icon="play"></i>Executar</button
+                  ><output id="result"></output>
+                </div>
+                <h2>Easter eggs <span id="count"></span></h2>
+                <ul id="eggs">
+                  <li>3 cliques no logo</li>
+                  <li>Digite nobre no terminal</li>
+                  <li>↑ ↑ ↓ ↓</li>
+                  <li>5 cliques em sincronizar</li>
+                  <li>Ctrl + Shift + D</li>
+                </ul>
+                <div class="actions">
+                  <button class="button" id="up" aria-label="Seta para cima">
+                    <i data-icon="arrow-up"></i></button
+                  ><button class="button" id="down" aria-label="Seta para baixo">
+                    <i data-icon="arrow-down"></i></button
+                  ><button class="button" id="shortcut">Ctrl + Shift + D</button>
+                </div>
+                <h2>Efeitos sonoros</h2>
+                <div class="actions">
+                  <label
+                    ><input type="checkbox" data-pref="sound" />Sons ao clicar e passar o
+                    mouse</label
+                  ><button class="button" id="testSound">
+                    <i data-icon="volume-2"></i>Testar som
+                  </button>
+                </div>
+                <h2>Monitor de desempenho</h2>
+                <p id="performance"></p>
+                <button class="button" id="measure">Medir novamente</button>
+                <h2>Estatísticas do portfólio</h2>
+                <p id="stats"></p>
+              </section>
+              <section id="empty" hidden>
+                <h1>Nenhum arquivo aberto</h1>
+                <button class="button" data-dialog="finder">Abrir arquivo</button>
+              </section>
             </div>
-
-            <!-- Content Area -->
-            <div class="editor-content">
-                <!-- Home/Dashboard -->
-                <section id="home" class="content-section active">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="dashboard">
-                            <div class="dashboard-header">
-                                <h1 class="glitch" data-text="João Miguel Nobre Barros">João Miguel Nobre Barros</h1>
-                                <p class="subtitle">Desenvolvedor Fullstack criando soluções digitais que ajudam negócios a crescer.</p>
-                                <div class="stats-inline">
-                                    <span class="stat-badge">8 Anos de Código</span>
-                                    <span class="stat-badge">📍 Fortaleza, CE</span>
-                                </div>
-                            </div>
-
-                            <div class="services-section">
-
-                                <h2 class="section-title">
-                                    💼 Como Posso Ajudar Sua Empresa
-                                </h2>
-
-                                <div class="services-grid">
-
-                                    <div class="service-card">
-                                        <h3>🌐 Sites Profissionais</h3>
-                                        <p>
-                                            Sites modernos para aumentar a credibilidade da empresa
-                                            e atrair novos clientes.
-                                        </p>
-                                    </div>
-
-                                    <div class="service-card">
-                                        <h3>⚙️ Sistemas Web</h3>
-                                        <p>
-                                            Sistemas personalizados para organizar processos
-                                            e centralizar informações.
-                                        </p>
-                                    </div>
-
-                                    <div class="service-card">
-                                        <h3>🤖 Automações</h3>
-                                        <p>
-                                            Automatização de tarefas repetitivas para economizar
-                                            tempo e aumentar a produtividade.
-                                        </p>
-                                    </div>
-
-                                    <div class="service-card">
-                                        <h3>🔗 Integrações</h3>
-                                        <p>
-                                            Integração entre APIs, plataformas e sistemas para
-                                            simplificar operações.
-                                        </p>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <div class="widgets-grid">
-
-                                <!-- View Projects Button -->
-                                <div class="widget view-projects">
-                                    <div class="widget-header">
-                                        <span class="widget-title">📁 View My Projects</span>
-                                    </div>
-                                    <div class="widget-body">
-                                        <p class="project-description">Confira alguns dos projetos que desenvolvi ao longo da minha carreira.</p>
-                                        <div class="hero-cta">
-                                <button class="btn-primary" onclick="document.querySelector('[data-file=\'network\']').click()">
-                                    📩 Solicitar Orçamento
-                                </button>
-
-                                <button class="btn-secondary" onclick="document.querySelector('[data-file=\'projects\']').click()">
-                                    💼 Ver Projetos
-                                </button>
-                            </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Tech Stack Section (NOVA SEÇÃO SIMPLIFICADA) -->
-                <section id="stack" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="stack-container">
-                            <h2 class="section-title">🔧 Tech Stack & Languages</h2>
-                            <p class="section-subtitle">Ferramentas e tecnologias que domino e uso no dia a dia</p>
-
-                            <!-- Simplified stacks grid with logos -->
-                            <div class="stacks-grid">
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML" class="stack-logo">
-                                    <span class="stack-name">HTML</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS" class="stack-logo">
-                                    <span class="stack-name">CSS</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript" class="stack-logo">
-                                    <span class="stack-name">JavaScript</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java" class="stack-logo">
-                                    <span class="stack-name">Java</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" class="stack-logo">
-                                    <span class="stack-name">Python</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg" alt="Flask" class="stack-logo">
-                                    <span class="stack-name">Flask</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="./assets/logo.svg" alt="Flet" class="stack-logo">
-                                    <span class="stack-name">Flet</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js" class="stack-logo">
-                                    <span class="stack-name">Node.js</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="./assets/discord-icon-svgrepo-com.svg" alt="Discord.js" class="stack-logo">
-                                    <span class="stack-name">Discord.js</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git" class="stack-logo">
-                                    <span class="stack-name">Git</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" class="stack-logo">
-                                    <span class="stack-name">GitHub</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL" class="stack-logo">
-                                    <span class="stack-name">MySQL</span>
-                                </div>
-                                <div class="stack-item">
-                                    <img src="./assets/api-svgrepo-com.svg" alt="APIs" class="stack-logo">
-                                    <span class="stack-name">APIs</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Projects Section -->
-                <section id="projects" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="projects-container">
-                            <h2 class="section-title">💼 Projetos Destacados</h2>
-                            
-                            <div class="project-card featured">
-                                <div class="project-header">
-                                    <div class="project-title">
-                                        <h3>Path Planner FRC para FLL</h3>
-                                        <span class="project-badge">Featured</span>
-                                    </div>
-                                    <div class="project-tech">
-                                        <span class="tech-tag">Python</span>
-                                        <span class="tech-tag">Robotics</span>
-                                        <span class="tech-tag">Spike Prime</span>
-                                    </div>
-                                </div>
-                                <div class="project-body">
-                                    <p class="project-description">
-                                        Sistema que gera trajetórias otimizadas e código Python para robôs Spike Prime, 
-                                        permitindo planejamento visual de caminhos complexos para competições FLL.
-                                    </p>
-                                    <div class="project-stats">
-                                        <span title="Stars no GitHub">⭐ 23</span>
-                                        <span title="Forks">🔄 8</span>
-                                        <span title="Watchers">👁️ 1</span>
-                                    </div>
-                                    <div class="project-actions">
-                                        <a href="https://github.com/meuNobre/Path-Planner-FRC-for-FLL" target="_blank" class="btn-project btn-github">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                                            </svg>
-                                            Ver no GitHub
-                                        </a>
-                                        <a href="https://github.com/meuNobre/Path-Planner-FRC-for-FLL" target="_blank" class="btn-project btn-site">
-                                            🌐 Acessar Projeto
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="project-card">
-                                <div class="project-header">
-                                    <div class="project-title">
-                                        <h3>Sistema de Gestão Empresarial</h3>
-                                        <span class="project-badge">Freelancer</span>
-                                    </div>
-                                    <div class="project-tech">
-                                        <span class="tech-tag">Flask</span>
-                                        <span class="tech-tag">MySQL</span>
-                                        <span class="tech-tag">JavaScript</span>
-                                    </div>
-                                </div>
-                                <div class="project-body">
-                                    <p class="project-description">
-                                        Sistema completo com backend Flask + MySQL, frontend responsivo e dashboard funcional. 
-                                        Implementação de CRUD completo com autenticação e gerenciamento de dados.
-                                        Desenvolvido para centralizar dados, automatizar processos e melhorar a organização da operação.
-                                    </p>
-                                    <div class="project-stats">
-                                        <span>⭐ 15</span>
-                                        <span>🔄 5</span>
-                                        <span>👁️ 2</span>
-                                    </div>
-                                    <!-- Added GitHub and site buttons -->
-                                    <div class="project-actions">
-                                        <a href="https://github.com/meuNobre/wayne-industries-project" target="_blank" class="btn-project btn-github">
-                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                                                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                                            </svg>
-                                            Ver no GitHub
-                                        </a>
-                                        <a href="https://wayne-industries-project.vercel.app/" target="_blank" class="btn-project btn-site">
-                                            🌐 Acessar Projeto
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Added activity chart to GitHub stats -->
-                            <div class="github-stats">
-                                <h3>📊 GitHub Activity</h3>
-                                
-                                <div class="github-grid">
-                                    <div class="github-card">
-                                        <div class="github-icon">⭐</div>
-                                        <div class="github-info">
-                                            <span class="github-value">50+</span>
-                                            <span class="github-label">Total Stars</span>
-                                        </div>
-                                    </div>
-                                    <div class="github-card">
-                                        <div class="github-icon">🔄</div>
-                                        <div class="github-info">
-                                            <span class="github-value">200+</span>
-                                            <span class="github-label">Commits</span>
-                                        </div>
-                                    </div>
-                                    <div class="github-card">
-                                        <div class="github-icon">📦</div>
-                                        <div class="github-info">
-                                            <span class="github-value">15+</span>
-                                            <span class="github-label">Repositories</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- New activity chart visualization -->
-                                <div class="activity-section">
-                                    <h4 style="color: #61dafb; margin-bottom: 15px;">Atividade dos últimos 12 meses</h4>
-                                    <div class="activity-chart" id="activityChartContainer">
-                                        <!-- will insert here later  -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Mentoria Section -->
-                <section id="mentoria" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="mentoria-container">
-                            <h2 class="section-title">🎓 Mentoria & Impacto</h2>
-                            <p class="section-subtitle">Transformando jovens em desenvolvedores através da robótica</p>
-
-                            <div class="teams-grid">
-                                <div class="team-card">
-                                    <div class="team-header">
-                                        <h3>Crazy Tech</h3>
-                                        <span class="team-year">2023/24</span>
-                                    </div>
-                                    <div class="team-achievement">
-                                        <span class="achievement-badge">🏆 Nacional FLL</span>
-                                        <span class="achievement-location">Ceará</span>
-                                    </div>
-                                    <div class="team-progress">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 95%"></div>
-                                        </div>
-                                        <span class="progress-label">95% Objetivos Alcançados</span>
-                                    </div>
-                                </div>
-
-                                <div class="team-card">
-                                    <div class="team-header">
-                                        <h3>New Xp</h3>
-                                        <span class="team-year">2023/24</span>
-                                    </div>
-                                    <div class="team-achievement">
-                                        <span class="achievement-badge">🏆 Nacional FLL</span>
-                                        <span class="achievement-location">Ceará</span>
-                                    </div>
-                                    <div class="team-progress">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 92%"></div>
-                                        </div>
-                                        <span class="progress-label">92% Objetivos Alcançados</span>
-                                    </div>
-                                </div>
-
-                                <div class="team-card">
-                                    <div class="team-header">
-                                        <h3>Pipeline Surfers</h3>
-                                        <span class="team-year">2025/26</span>
-                                    </div>
-                                    <div class="team-achievement">
-                                        <span class="achievement-badge">🏆 Nacional FLL</span>
-                                        <span class="achievement-location">Santa Catarina</span>
-                                    </div>
-                                    <div class="team-progress">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 90%"></div>
-                                        </div>
-                                        <span class="progress-label">90% Objetivos Alcançados</span>
-                                    </div>
-                                </div>
-
-                                <div class="team-card">
-                                    <div class="team-header">
-                                        <h3>Construtores</h3>
-                                        <span class="team-year">2024/25</span>
-                                    </div>
-                                    <div class="team-achievement">
-                                        <span class="achievement-badge">🏆 Nacional FLL</span>
-                                        <span class="achievement-location">Rio Grande do Sul</span>
-                                    </div>
-                                    <div class="team-progress">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 88%"></div>
-                                        </div>
-                                        <span class="progress-label">88% Objetivos Alcançados</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="impact-section">
-                                <h3>💡 Contribuições & Recursos</h3>
-                                <div class="contributions">
-                                    <!-- Made manual clickable to Forms -->
-                                    <div class="contribution-card">
-                                        <div class="contrib-icon">📚</div>
-                                        <div class="contrib-content">
-                                            <h4>Manual de Python FLL</h4>
-                                            <p>Recurso educacional usado por jovens de todo o Brasil para aprender programação de robôs</p>
-                                            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnpKDW0rpQE3XSvJRbq4I7VUhD2dS1gzIbUpuKy4Ts9FLAyw/viewform?usp=send_form" target="_blank" class="contrib-link">📝 Acessar Manual</a>
-                                        </div>
-                                    </div>
-                                    <!-- Made nobredoscodigos clickable to Instagram -->
-                                    <div class="contribution-card">
-                                        <div class="contrib-icon">📱</div>
-                                        <div class="contrib-content">
-                                            <h4>@nobredoscodigos</h4>
-                                            <p>Página no Instagram compartilhando conhecimento e dicas de programação</p>
-                                            <a href="https://instagram.com/nobredoscodigos" target="_blank" class="contrib-link">📱 Seguir no Instagram</a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button class="btn-tips" id="showTipsModal">✨ Ver Dicas & Aprendizados</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- About Section -->
-                <section id="about" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="markdown-viewer">
-                            <div class="markdown-content">
-                                
-                        <h1># João Miguel Nobre Barros</h1>
-                                
-                                <blockquote>
-                                    <p>"Code is poetry, but good code is poetry that others can read."</p>
-                                    <cite>- Developer's Mantra</cite>
-                                </blockquote>
-
-                                <h2>## 👨‍💻 Sobre Mim</h2>
-                                <p>
-                                    Tenho 16 anos e programo desde os 8. Minha jornada começou com curiosidade 
-                                    e se transformou em paixão. Atualmente sou estudante técnico em Desenvolvimento 
-                                    de Sistemas e mentor de robótica, combinando código e educação para transformar 
-                                    vidas.
-                                </p>
-
-                                <h2>## 🎯 Filosofia de Código</h2>
-                                <ul>
-                                    <li><strong>Modularidade:</strong> Cada função tem um propósito único e bem definido</li>
-                                    <li><strong>Segurança desde o início:</strong> Prevenção é melhor que correção</li>
-                                    <li><strong>Aprendizado prático:</strong> A melhor forma de aprender é construindo</li>
-                                    <li><strong>Compartilhamento:</strong> Conhecimento só cresce quando é dividido</li>
-                                </ul>
-
-                            
-                                <h2>## 🤖 Robótica & Educação</h2>
-                                <p>
-                                    Como mentor, desenvolvi materiais educacionais e sistemas que ajudaram equipes 
-                                    a alcançarem competições nacionais. Meu foco está em tornar a programação 
-                                    acessível e empoderar jovens através da tecnologia.
-                                </p>
-
-                                <h2>## 📫 Contato</h2>
-                                <p>
-                                    📧 Email: nobrecoding@gmail.com<br>
-                                    📱 Instagram: @nobredoscodigos<br>
-                                    🌐 Linkedin: <a href="https://linkedin.com/in/joao-miguel-nobre" target="_blank">João Miguel</a><br>
-                                    📍 Fortaleza, Ceará, Brasil
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- New Network section with contact form -->
-                <section id="network" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="network-container">
-                            <h2 class="section-title">🤝 Network & Contato</h2>
-                            <p class="section-subtitle">Estou aberto para networking! Se precisar de algo, entre em contato comigo</p>
-
-                            <div class="contact-card">
-                                <div class="contact-info">
-                                    <div class="info-item">
-                                        <span class="info-icon">📧</span>
-                                        <div class="info-text">
-                                            <strong>Email</strong>
-                                            <p>nobrecoding@gmail.com</p>
-                                        </div>
-                                    </div>
-                                    <div class="info-item">
-                                        <span class="info-icon">📱</span>
-                                        <div class="info-text">
-                                            <strong>Instagram</strong>
-                                            <p><a href="https://instagram.com/nobredoscodigos" target="_blank">@nobredoscodigos</a></p>
-                                        </div>
-                                    </div>
-                                    <div class="info-item">
-                                        <span class="info-icon">💼</span>
-                                        <div class="info-text">
-                                            <strong>GitHub</strong>
-                                            <p><a href="https://github.com/meuNobre" target="_blank">@meuNobre</a></p>
-                                        </div>
-                                    </div>
-                                    <div class="info-item">
-                                        <span class="info-icon">🌐</span>
-                                        <div class="info-text">
-                                            <strong>Linkedin</strong>
-                                            <p><a href="https://linkedin.com/in/joao-miguel-nobre" target="_blank">João Miguel</a></p>
-                                        </div>
-                                    </div>
-                                    <div class="info-item">
-                                        <span class="info-icon">📍</span>
-                                        <div class="info-text">
-                                            <strong>Localização</strong>
-                                            <p>Fortaleza, CE, Brasil</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="contact-form-wrapper">
-                                    <form id="contactForm" class="contact-form">
-                                        <div class="form-group">
-                                            <label for="contactName">Nome</label>
-                                            <input type="text" id="contactName" name="name" required placeholder="Seu nome completo">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="contactEmail">Email</label>
-                                            <input type="email" id="contactEmail" name="email" required placeholder="seuemail@exemplo.com">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="contactSubject">Assunto</label>
-                                            <input type="text" id="contactSubject" name="subject" required placeholder="Sobre o que você quer falar?">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="contactMessage">Mensagem</label>
-                                            <textarea id="contactMessage" name="message" required rows="5" placeholder="Sua mensagem..."></textarea>
-                                        </div>
-                                        <button type="submit" class="btn-submit">
-                                            <span class="btn-text">Enviar Mensagem</span>
-                                            <span class="btn-loading">Enviando...</span>
-                                        </button>
-                                        <div class="form-feedback"></div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Extras Section -->
-                <section id="extras" class="content-section">
-                    <div class="line-numbers">
-                        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-                    </div>
-                    <div class="code-content">
-                        <div class="extras-container">
-                            <h2 class="section-title">🎯 Extras & Easter Eggs</h2>
-                            
-                            <div class="extras-grid">
-                                <div class="extra-card">
-                                    <h3>🔍 Easter Egg Hunter</h3>
-                                    <p>Encontre 5 easter eggs escondidos neste portfólio!</p>
-                                    <div class="easter-eggs">
-                                        <div class="egg-item" id="egg1">
-                                            <span class="egg-icon">🥚</span>
-                                            <span class="egg-status">{ N }</span>
-                                            <span class="egg-hint-small">3× logo</span>
-                                        </div>
-                                        <div class="egg-item" id="egg2">
-                                            <span class="egg-icon">🥚</span>
-                                            <span class="egg-status">???</span>
-                                            <span class="egg-hint-small">digite...</span>
-                                        </div>
-                                        <div class="egg-item" id="egg3">
-                                            <span class="egg-icon">🥚</span>
-                                            <span class="egg-status">⬆⬆⬇⬇</span>
-                                            <span class="egg-hint-small">Konami</span>
-                                        </div>
-                                        <div class="egg-item" id="egg4">
-                                            <span class="egg-icon">🥚</span>
-                                            <span class="egg-status">🔄</span>
-                                            <span class="egg-hint-small">5× sync</span>
-                                        </div>
-                                        <!-- Atualizado para Ctrl+Shift+D -->
-                                        <div class="egg-item" id="egg5">
-                                            <span class="egg-icon">🥚</span>
-                                            <span class="egg-status">⌨️</span>
-                                            <span class="egg-hint-small">Ctrl+Shift+D</span>
-                                        </div>
-                                    </div>
-                                    <p class="egg-hint">Dica: Procure nos lugares menos óbvios... e use o teclado!</p>
-                                </div>
-
-                                <div class="extra-card">
-                                    <h3>💻 Interactive Code Snippets</h3>
-                                    <div class="interactive-snippets">
-                                        <div class="snippet-buttons">
-                                            <button class="snippet-btn active" data-snippet="fibonacci">Fibonacci</button>
-                                            <button class="snippet-btn" data-snippet="sorting">Quick Sort</button>
-                                            <button class="snippet-btn" data-snippet="binarySearch">Binary Search</button>
-                                        </div>
-                                        <div class="snippet-display" id="snippetDisplay">
-                                            <pre><code>// Selecione um snippet acima para ver o código</code></pre>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="extras-grid" style="margin-top: 2rem;">
-                                <div class="extra-card">
-                                    <h3>🎨 Theme Customizer</h3>
-                                    <p>Personalize as cores do portfólio</p>
-                                    <div class="theme-options">
-                                        <button class="theme-btn" data-theme="default">
-                                            <span class="theme-preview" style="background: linear-gradient(135deg, #61dafb, #98c379);"></span>
-                                            Default
-                                        </button>
-                                        <button class="theme-btn" data-theme="purple">
-                                            <span class="theme-preview" style="background: linear-gradient(135deg, #c678dd, #e06c75);"></span>
-                                            Purple
-                                        </button>
-                                        <button class="theme-btn" data-theme="matrix">
-                                            <span class="theme-preview" style="background: linear-gradient(135deg, #00ff00, #003300);"></span>
-                                            Matrix
-                                        </button>
-                                        <button class="theme-btn" data-theme="sunset">
-                                            <span class="theme-preview" style="background: linear-gradient(135deg, #ff6b6b, #ffd166);"></span>
-                                            Sunset
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="extra-card">
-                                    <h3>🎵 Sound Effects</h3>
-                                    <p>Ative efeitos sonoros nas interações</p>
-                                    <div class="sound-controls">
-                                        <label class="toggle-switch">
-                                            <input type="checkbox" id="soundToggle">
-                                            <span class="toggle-slider"></span>
-                                        </label>
-                                        <span>Sons de click e hover</span>
-                                    </div>
-                                    <button class="btn-primary" id="testSound" style="margin-top: 1rem;">
-                                        🔊 Testar Som
-                                    </button>
-                                </div>
-
-                                <div class="extra-card">
-                                    <h3>📊 Portfolio Stats</h3>
-                                    <p>Estatísticas do portfólio</p>
-                                    <div class="portfolio-stats">
-                                        <div class="stat-item">
-                                            <span class="stat-label">Linhas de Código:</span>
-                                            <span class="stat-value" id="linesOfCode">2847</span>
-                                        </div>
-                                        <div class="stat-item">
-                                            <span class="stat-label">Componentes:</span>
-                                            <span class="stat-value">23</span>
-                                        </div>
-                                        <div class="stat-item">
-                                            <span class="stat-label">Animações:</span>
-                                            <span class="stat-value">42</span>
-                                        </div>
-                                        <div class="stat-item">
-                                            <span class="stat-label">Easter Eggs:</span>
-                                            <span class="stat-value">5</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="extra-card">
-                                    <h3>⚡ Performance Monitor</h3>
-                                    <p>Monitore a performance do portfólio</p>
-                                    <div class="performance-stats">
-                                        <div class="perf-item">
-                                            <span class="perf-label">FPS:</span>
-                                            <span class="perf-value" id="fpsCounter">60</span>
-                                        </div>
-                                        <div class="perf-item">
-                                            <span class="perf-label">Memória:</span>
-                                            <span class="perf-value" id="memoryUsage">--</span>
-                                        </div>
-                                        <div class="perf-item">
-                                            <span class="perf-label">Load Time:</span>
-                                            <span class="perf-value" id="loadTime">--</span>
-                                        </div>
-                                    </div>
-                                    <button class="btn-secondary" id="runPerformanceTest" style="margin-top: 1rem;">
-                                        🚀 Testar Performance
-                                    </button>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-            </div>
+          </div>
         </main>
+        <section id="terminal" aria-label="Terminal">
+          <div class="terminal-bar">
+            <button aria-pressed="true" id="shell"><i data-icon="terminal"></i>Terminal</button>
+            <button aria-pressed="false" id="output">Saída</button>
+            <div class="spacer"></div>
+            <span><i data-icon="square-terminal"></i>nobre</span>
+            <button class="tool" id="clear" aria-label="Limpar painel">
+              <i data-icon="trash-2"></i>
+            </button>
+            <button class="tool" id="maximize" aria-label="Maximizar terminal">
+              <i data-icon="chevron-up"></i>
+            </button>
+            <button class="tool" data-toggle="terminal" aria-label="Fechar terminal">
+              <i data-icon="x"></i>
+            </button>
+          </div>
+          <div id="console">
+            <div id="history" role="log">
+              <div class="welcome">Digite <b>help</b> para listar os comandos.</div>
+            </div>
+            <form id="prompt">
+              <label for="command" translate="no">nobre@portfolio<span>:~</span>$</label
+              ><input
+                id="command"
+                placeholder=" "
+                name="command"
+                aria-label="Comando do terminal"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="300"
+              />
+            </form>
+          </div>
+          <div id="log" tabindex="0" role="log" hidden></div>
+        </section>
+      </div>
     </div>
-
-    <!-- Terminal/Console -->
-    <footer class="terminal">
-        <div class="terminal-header">
-            <span>Terminal</span>
-            <div class="terminal-tabs">
-                <span class="terminal-tab active">Console</span>
-                <span class="terminal-tab">Problems</span>
-                <span class="terminal-tab">Output</span>
-            </div>
-        </div>
-        <div class="terminal-content">
-            <div class="terminal-line">
-                <span class="terminal-prompt">nobre@portfolio:~$</span>
-                <span class="terminal-text">Portfolio carregado com sucesso!</span>
-            </div>
-            <div class="terminal-line">
-                <span class="terminal-prompt">nobre@portfolio:~$</span>
-                <span class="terminal-text">Bem-vindo ao mundo de Nobre - onde código encontra criatividade 🚀</span>
-            </div>
-            <div class="terminal-line">
-                <span class="terminal-prompt">nobre@portfolio:~$</span>
-                <span class="terminal-text terminal-cursor">_</span>
-            </div>
-        </div>
+    <footer>
+      <a
+        href="https://github.com/meuNobre/portfolio-nobre/tree/main"
+        aria-label="Abrir branch main no GitHub"
+        ><i data-icon="git-branch"></i>main</a
+      >
+      <button id="sync" aria-label="Sincronizar GitHub"><i data-icon="refresh-cw"></i></button>
+      <a href="https://github.com/meuNobre"
+        ><i data-icon="github"></i><span id="gitStatus" role="status">GitHub…</span></a
+      >
+      <div class="spacer"></div>
+      <button id="position" data-dialog="jump">Ln 1, Col 1</button>
+      <span>UTF-8</span><span id="lang" class="desktop"></span>
+      <button data-toggle="terminal" aria-label="Painel do terminal">
+        <i data-icon="square-terminal"></i>
+      </button>
     </footer>
-
-    <!-- Modal for Tips -->
-    <div class="modal" id="tipsModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>✨ Dicas & Aprendizados de Mentoria</h2>
-                <button class="modal-close">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="tip-item">
-                    <h3>💡 Modularidade é Poder</h3>
-                    <p>Sempre divida seu código em funções pequenas e reutilizáveis. Cada função deve fazer uma coisa e fazer bem feito.</p>
-                </div>
-                <div class="tip-item">
-                    <h3>🛡️ Segurança Desde o Início</h3>
-                    <p>Nunca deixe segurança para depois. Validação de entrada e sanitização de dados devem ser implementadas desde o primeiro commit.</p>
-                </div>
-                <div class="tip-item">
-                    <h3>🎯 Aprenda Fazendo</h3>
-                    <p>A melhor forma de aprender programação é construindo projetos reais. Não tenha medo de errar - cada bug é uma oportunidade de aprendizado.</p>
-                </div>
-                <div class="tip-item">
-                    <h3>🤝 Compartilhe Conhecimento</h3>
-                    <p>Ensinar outros solidifica seu próprio conhecimento. Documente seu código e ajude iniciantes.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Adicionar modal de configurações -->
-    <div id="configModal" class="modal">
-        <div class="modal-content">
-            <button class="modal-close">×</button>
-            <h2>⚙️ Configurações do Portfólio</h2>
-            <div class="config-section">
-                <h3>Aparência</h3>
-                <label>
-                    <input type="checkbox" id="animationsToggle" checked>
-                    Ativar animações
-                </label>
-                <label>
-                    <input type="checkbox" id="particlesToggle" checked>
-                    Mostrar partículas de fundo
-                </label>
-            </div>
-            <div class="config-section">
-                <h3>Acessibilidade</h3>
-                <label>
-                    <input type="checkbox" id="highContrastToggle">
-                    Alto contraste
-                </label>
-                <label>
-                    <input type="checkbox" id="reducedMotionToggle">
-                    Reduzir movimento
-                </label>
-            </div>
-            <div class="config-section">
-                <h3>GitHub</h3>
-                <p>Username: <strong>meuNobre</strong></p>
-                <button class="btn-primary" id="refreshGitHub">🔄 Atualizar Dados</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script>
-        // Initialize EmailJS 
-        (function() {
-            emailjs.init("yPHJpdtRqSg6Lp1cS"); 
-        })();
-    </script>
-    <script src="script.js"></script>
-    <script src="github-api.js"></script>
-    
-</body>
+    <dialog id="feedbackDemo" aria-labelledby="demoTitle">
+      <h2 id="demoTitle">MyFeedback</h2>
+      <p>
+        Simule a avaliação de uma pessoa que atua em duas equipes. Marque os departamentos que já
+        enviaram o feedback.
+      </p>
+      <fieldset>
+        <legend>Ciclo de exemplo</legend>
+        <label><input type="checkbox" checked /> Atendimento</label>
+        <label><input type="checkbox" /> Operações</label>
+      </fieldset>
+      <output aria-live="polite"></output>
+      <div class="actions">
+        <button class="button" id="restartDemo"><i data-icon="refresh-cw"></i>Recomeçar</button>
+        <a href="#network" class="primary" data-quote="Sistema de avaliações de equipe"
+          >Pedir orçamento</a
+        >
+      </div>
+    </dialog>
+    <dialog id="finder" aria-label="Buscar arquivo">
+      <input
+        type="search"
+        name="file"
+        autocomplete="off"
+        placeholder="Buscar por nome ou assunto…"
+        aria-label="Nome ou assunto"
+      />
+      <nav aria-label="Resultados"></nav>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Configurações</h2>
+      <div class="themes"></div>
+      <label><input type="checkbox" data-pref="animate" />Ativar animações</label>
+      <label><input type="checkbox" data-pref="stars" />Mostrar partículas de fundo</label>
+      <label><input type="checkbox" data-pref="contrast" />Alto contraste</label>
+      <label><input type="checkbox" data-pref="reduce" />Reduzir movimento</label>
+      <label><input type="checkbox" data-pref="sound" />Efeitos sonoros</label>
+      <p>A preferência de movimento reduzido do dispositivo tem prioridade.</p>
+      <button class="button" id="refresh">Atualizar GitHub · meuNobre</button>
+    </dialog>
+    <dialog id="tips" aria-labelledby="tips-title">
+      <h2 id="tips-title">Dicas de mentoria</h2>
+      <h3>Uma função por vez</h3>
+      <p>Separe curvas, retas e acionamentos do braço para testar cada movimento isoladamente.</p>
+      <h3>Valide as entradas</h3>
+      <p>Confira os limites de velocidade e distância antes de iniciar a missão.</p>
+      <h3>Teste na pista</h3>
+      <p>Mude um parâmetro por rodada e anote onde o robô parou.</p>
+      <h3>Compartilhe o código</h3>
+      <p>
+        Peça a um colega que explique sua função. A dúvida dele pode virar uma melhoria no nome ou
+        na documentação.
+      </p>
+    </dialog>
+    <dialog id="jump" aria-labelledby="jump-title">
+      <form>
+        <h2 id="jump-title">Ir para a linha</h2>
+        <input
+          required
+          name="line"
+          autocomplete="off"
+          type="number"
+          min="1"
+          aria-label="Número da linha"
+        /><button class="primary">Ir para linha</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
 </html>
