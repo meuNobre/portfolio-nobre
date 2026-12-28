@@ -1,0 +1,7 @@
+backend/
+tests/
+scripts/
+*.zip
+*.md
+.vscode/
+discloud.config
