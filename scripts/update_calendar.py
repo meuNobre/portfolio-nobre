@@ -1,14 +1,18 @@
 """Gera um calendário estático sem informações sobre repositórios ou autores."""
 
 import argparse
+import base64
 import json
 import re
 import subprocess
-from datetime import date, timedelta
+import sys
+from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
 TARGET = Path(__file__).resolve().parents[1] / "assets" / "activity.json"
+GH = "gh"
+ENDPOINT = "repos/meuNobre/portfolio-nobre/contents/assets/activity.json"
 LEVELS = ("NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE")
 
 
@@ -50,12 +54,20 @@ class Calendar(HTMLParser):
                             for key, (day, level) in self.cells.items()]
 
 
-def from_github():
-    scopes = subprocess.check_output(
-        ["gh", "api", "--include", "user", "--silent"], text=True
+def api(*args, body=None):
+    result = subprocess.run(
+        [GH, "api", "--hostname", "github.com", *args],
+        input=json.dumps(body).encode() if body else None,
+        capture_output=True, check=True, timeout=45,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
     )
+    return result.stdout.decode("utf-8")
+
+
+def from_github():
+    scopes = api("--include", "user", "--silent")
     if not re.search(r"(?im)^x-oauth-scopes:.*\bread:user\b", scopes):
-        raise SystemExit("Falta read:user no gh. Use a exportação HTML do calendário autenticado.")
+        raise ValueError("Falta read:user no gh. Use a exportação HTML do calendário autenticado.")
     query = """query {
       viewer {
         login
@@ -67,17 +79,17 @@ def from_github():
         }
       }
     }"""
-    response = subprocess.check_output(["gh", "api", "graphql", "-f", "query=" + query])
+    response = api("graphql", "-f", "query=" + query)
     viewer = json.loads(response)["data"]["viewer"]
     if viewer["login"].lower() != "meunobre":
-        raise SystemExit("Conta diferente da conta do portfólio.")
+        raise ValueError("Conta diferente da conta do portfólio.")
     calendar = viewer["contributionsCollection"]["contributionCalendar"]
     days = [(item["date"], item["contributionCount"], LEVELS.index(item["contributionLevel"]))
             for week in calendar["weeks"] for item in week["contributionDays"]]
     return calendar["totalContributions"], days
 
 
-def write_activity(total, days):
+def validated_days(total, days):
     days = sorted(days)
     if not 365 <= len(days) <= 372 or sum(row[1] for row in days) != total:
         raise ValueError("Calendário incompleto ou divergente. Mantive o arquivo anterior.")
@@ -85,22 +97,74 @@ def write_activity(total, days):
     data = []
     for i, (day, count, level) in enumerate(days):
         expected = first + timedelta(days=i)
-        if day != expected.isoformat() or type(count) is not int or count < 0 or level not in range(5):
+        if day != expected.isoformat() or type(count) is not int or count < 0 or type(level) is not int or level not in range(5):
             raise ValueError("Data, quantidade ou intensidade inválida.")
         data.append({"date": day, "count": count, "level": level})
-    target = TARGET.with_suffix(".tmp")
-    target.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf8")
-    target.replace(TARGET)
-    print(f"{total} contribuições em {len(days)} dias, de {first} até {days[-1][0]}.")
+    return data
+
+
+def serialize(data):
+    return (json.dumps(data, separators=(",", ":")) + "\n").encode()
+
+
+def publish(data):
+    remote = json.loads(api(ENDPOINT + "?ref=main"))
+    current = json.loads(base64.b64decode(remote["content"]))
+    if data == current:
+        return "sem alterações"
+    last = data[-1]["date"]
+    if last < current[-1]["date"]:
+        raise ValueError("O calendário publicado é mais recente.")
+
+    # A autoria separada evita contar a própria sincronização no perfil.
+    payload = {
+        "branch": "main",
+        "sha": remote["sha"],
+        "message": f"chore(github): sincroniza contribuições até {last}",
+        "author": {"name": "NobreIDE Calendar", "email": "calendar@nobreide.invalid"},
+        "content": base64.b64encode(serialize(data)).decode("ascii"),
+    }
+    api(ENDPOINT, "--method", "PUT", "--input", "-", "--silent", body=payload)
+    return "publicado"
+
+
+def update(args):
+    if args.html:
+        calendar = Calendar()
+        calendar.feed(args.html.read_text(encoding="utf8"))
+        total, days = calendar.result()
+    else:
+        total, days = from_github()
+    data = validated_days(total, days)
+    if args.publish:
+        result = publish(data)
+    else:
+        target = TARGET.with_suffix(".tmp")
+        target.write_bytes(serialize(data))
+        target.replace(TARGET)
+        result = "arquivo local atualizado"
+    return f"{total} contribuições até {data[-1]['date']} · {result}"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--html", type=Path, help="Calendário do GitHub salvo no navegador")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--html", type=Path, help="Calendário salvo no navegador")
+    mode.add_argument("--publish", action="store_true", help="Atualizar apenas activity.json na main")
+    parser.add_argument("--gh", default=GH, help="Caminho do GitHub CLI")
+    parser.add_argument("--log", type=Path, help="Arquivo de status da última execução")
     args = parser.parse_args()
-    if args.html:
-        calendar = Calendar()
-        calendar.feed(args.html.read_text(encoding="utf8"))
-        write_activity(*calendar.result())
-    else:
-        write_activity(*from_github())
+    GH = args.gh
+    try:
+        message = update(args)
+        status = 0
+    except (ValueError, KeyError, IndexError, TypeError, OSError, subprocess.SubprocessError) as exc:
+        message = f"Falha na atualização ({type(exc).__name__})"
+        status = 1
+        if sys.stderr:
+            print(exc, file=sys.stderr)
+    if args.log:
+        args.log.write_text(f"{datetime.now().isoformat(timespec='seconds')} {message}\n", encoding="utf8")
+    if sys.stdout:
+        print(message)
+    sys.exit(status)
