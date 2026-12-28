@@ -20,6 +20,18 @@ def remote(data):
 
 
 class CalendarTests(unittest.TestCase):
+    def test_checked_in_snapshot_contains_only_aggregates(self):
+        data = json.loads(calendar.TARGET.read_bytes())
+        rows = [(day["date"], day["count"], day["level"]) for day in data]
+        self.assertEqual(calendar.validated_days(sum(row[1] for row in rows), rows), data)
+
+    @patch.object(calendar, "api")
+    def test_actions_refuse_overprivileged_credentials(self, api):
+        api.return_value = "X-OAuth-Scopes: repo, read:user"
+        with self.assertRaisesRegex(ValueError, "apenas read:user"):
+            calendar.from_github(read_only_token=True)
+        api.assert_called_once_with("--include", "user", "--silent")
+
     def test_incomplete_or_inconsistent_data(self):
         days = sample()
         for rows in [days[:-1], days[1:] + days[-1:], days + [days[-1]]]:
@@ -58,9 +70,9 @@ class CalendarTests(unittest.TestCase):
         graph = {"data": {"viewer": {"login": "meuNobre", "contributionsCollection": {
             "contributionCalendar": {"totalContributions": 365, "weeks": [{"contributionDays": days}]}
         }}}}
-        api.side_effect = ["X-OAuth-Scopes: repo, read:user", json.dumps(graph),
+        api.side_effect = ["X-OAuth-Scopes: read:user", json.dumps(graph),
                            remote([{"date": "2025-01-01"}]), ""]
-        calendar.publish(calendar.validated_days(*calendar.from_github()))
+        calendar.publish(calendar.validated_days(*calendar.from_github(read_only_token=True)))
         args, kwargs = api.call_args
         self.assertEqual(args[0], "repos/meuNobre/portfolio-nobre/contents/assets/activity.json")
         body = kwargs["body"]

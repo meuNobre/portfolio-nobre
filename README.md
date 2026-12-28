@@ -28,23 +28,19 @@ O GitHub usa a API pública de `meuNobre`, sem token. O calendário combina ativ
 
 O formulário em `js/contact.js` envia JSON ao serviço de contato existente. A confirmação requer resposta HTTP de sucesso com `success` verdadeiro. O cliente preserva o rascunho se houver erro. Nunca inclua arquivos de ambiente no material publicado.
 
-## Atualizar o calendário
+## Calendário no GitHub Actions
 
-Com a conta correta conectada ao GitHub CLI e o escopo `read:user`, execute `python scripts/update_calendar.py` na raiz. O script consulta o calendário agregado e valida o intervalo e o total antes de substituir o JSON.
+[Calendário de contribuições](https://github.com/meuNobre/portfolio-nobre/actions/workflows/calendar.yml) roda em um runner do GitHub todos os dias às 09h17 de Fortaleza (12h17 UTC). Também aceita execução manual pela opção **Run workflow** na branch `main`. O modo de verificação testa o JSON publicado e as regras de privacidade sem consultar a conta nem gravar no repositório.
 
-Outra opção é abrir [o calendário de meuNobre](https://github.com/users/meuNobre/contributions) com a sessão do titular, conferir o total e salvar a página em HTML fora do repositório. Use `python scripts/update_calendar.py --html caminho/do/calendario.html`. Publique somente o JSON gerado com o frontend. O arquivo HTML e as credenciais ficam fora do site.
+1. Crie um [token clássico exclusivo para o calendário](https://github.com/settings/tokens/new?scopes=read%3Auser&description=NobreIDE%20Calendar) na conta `meuNobre` com apenas `read:user`. Escolha a validade e agende a renovação.
+2. Salve o valor em [Settings → Secrets and variables → Actions](https://github.com/meuNobre/portfolio-nobre/settings/secrets/actions) como `CALENDAR_READ_TOKEN`. Para renovar, substitua o valor desse mesmo segredo.
+3. Execute o workflow sem marcar o modo de verificação. Confira o total no log da consulta e o [calendário no site](https://portfolio-nobre-five.vercel.app/#projects).
 
-### Sincronização automática no Windows
+O token pessoal fica restrito à consulta GraphQL do calendário. A etapa de publicação usa o `GITHUB_TOKEN` temporário do repositório e registra apenas `assets/activity.json` quando houver alteração. A autoria do bot evita que sincronizações aumentem o total pessoal. Token ausente, expirado, com permissões extras ou de outra conta interrompe o fluxo antes da gravação. Não há substituição pelos números públicos.
 
-Use o GitHub CLI autenticado como `meuNobre` com acesso de escrita ao portfólio. Para acrescentar o escopo de leitura do perfil a uma sessão que ainda não o tenha, use `gh auth refresh -h github.com -s read:user`. A credencial permanece no GitHub CLI. Não coloque tokens no frontend.
+Para atualizar manualmente em uma cópia local, execute `python scripts/update_calendar.py` com a conta correta no GitHub CLI e o escopo `read:user`. Para importar um calendário salvo no navegador, use `python scripts/update_calendar.py --html caminho/do/calendario.html`. Mantenha o HTML e as credenciais fora do repositório.
 
-Com Python 3.11 e `gh` no PATH, execute `.\scripts\install-calendar.ps1` no PowerShell. O instalador copia o script revisado para `%LOCALAPPDATA%\NobreIDE\Calendar`. Execute o instalador novamente para atualizar essa cópia após mudanças no script.
-
-A tarefa `NobreIDE Calendar` roda diariamente às 9h locais na sessão do usuário e tenta recuperar uma execução perdida quando possível. O PC precisa ter conexão, uma sessão iniciada e autorização válida no GitHub CLI. Consulte `status.txt` nessa pasta para conferir a última execução.
-
-`python scripts/update_calendar.py --publish` executa a mesma sincronização imediatamente. A consulta pede apenas a identificação da conta e o calendário agregado. Só há commit quando os dados mudam. A publicação usa a versão atual de `assets/activity.json` na `main` para evitar sobrescrever uma edição concorrente. A autoria técnica separa essas atualizações das contribuições pessoais. Use `git pull --ff-only` antes de iniciar trabalho local.
-
-Para interromper o agendamento, use `Disable-ScheduledTask -TaskName 'NobreIDE Calendar'`. Para removê-lo, use `Unregister-ScheduledTask -TaskName 'NobreIDE Calendar'`.
+Em instalações antigas, desative a tarefa do Windows após conferir a primeira execução completa no GitHub com `Disable-ScheduledTask -TaskName 'NobreIDE Calendar'`.
 
 ## Testes
 

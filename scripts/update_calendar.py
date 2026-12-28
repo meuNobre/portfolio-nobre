@@ -64,10 +64,14 @@ def api(*args, body=None):
     return result.stdout.decode("utf-8")
 
 
-def from_github():
-    scopes = api("--include", "user", "--silent")
-    if not re.search(r"(?im)^x-oauth-scopes:.*\bread:user\b", scopes):
-        raise ValueError("Falta read:user no gh. Use a exportação HTML do calendário autenticado.")
+def from_github(read_only_token=False):
+    headers = api("--include", "user", "--silent")
+    match = re.search(r"(?im)^x-oauth-scopes:([^\r\n]*)", headers)
+    scopes = {scope.strip() for scope in match[1].split(",")} if match else set()
+    if "read:user" not in scopes:
+        raise ValueError("A consulta do calendário completo exige read:user.")
+    if read_only_token and scopes != {"read:user"}:
+        raise ValueError("Use um token dedicado com apenas read:user.")
     query = """query {
       viewer {
         login
@@ -134,11 +138,13 @@ def update(args):
         calendar.feed(args.html.read_text(encoding="utf8"))
         total, days = calendar.result()
     else:
-        total, days = from_github()
+        total, days = from_github(args.read_only_token)
     data = validated_days(total, days)
     if args.publish:
         result = publish(data)
     else:
+        if TARGET.exists() and data[-1]["date"] < json.loads(TARGET.read_bytes())[-1]["date"]:
+            raise ValueError("O calendário salvo é mais recente.")
         target = TARGET.with_suffix(".tmp")
         target.write_bytes(serialize(data))
         target.replace(TARGET)
@@ -151,6 +157,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--html", type=Path, help="Calendário salvo no navegador")
     mode.add_argument("--publish", action="store_true", help="Atualizar apenas activity.json na main")
+    mode.add_argument("--read-only-token", action="store_true", help="Exigir somente read:user")
     parser.add_argument("--gh", default=GH, help="Caminho do GitHub CLI")
     parser.add_argument("--log", type=Path, help="Arquivo de status da última execução")
     args = parser.parse_args()
