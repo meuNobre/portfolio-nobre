@@ -278,6 +278,35 @@ test('mentoria oferece o site oficial em uma nova guia', async () => {
   assert.match(await link.getAttribute('rel'), /noopener/)
 })
 
+test('a grade de projetos acompanha a largura do editor e centraliza as margens', async () => {
+  await tab('projects')
+  await visible('activity')
+  for (const [width, columns] of [
+    [1920, 3],
+    [2560, 3],
+    [1366, 2],
+    [390, 1],
+  ]) {
+    await page.setViewportSize({ width, height: 960 })
+    const grid = await page.locator('#projects .cards').evaluate((cards) => {
+      const bounds = cards.getBoundingClientRect()
+      const area = document.querySelector('#views').getBoundingClientRect()
+      return {
+        columns: getComputedStyle(cards).gridTemplateColumns.split(' ').length,
+        left: bounds.left - area.left,
+        right: area.right - bounds.right,
+        overflow: cards.scrollWidth - cards.clientWidth,
+        calendar: document.querySelector('#activity').getBoundingClientRect().width,
+        width: bounds.width,
+      }
+    })
+    assert.equal(grid.columns, columns)
+    assert.ok(Math.abs(grid.left - grid.right) <= 1)
+    assert.ok(grid.overflow <= 1)
+    assert.equal(grid.calendar, grid.width)
+  }
+})
+
 test('gaveta, rolagem e largura do celular', async () => {
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 740 })

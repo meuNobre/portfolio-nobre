@@ -33,7 +33,8 @@ p {
   animation: reveal 0.24s var(--ease);
 }
 #views section:not(#home) {
-  max-width: 1200px;
+  max-width: 1360px;
+  margin-inline: auto;
   padding: clamp(28px, 5cqw, 65px) var(--inset) 60px;
   overflow-wrap: anywhere;
 }
@@ -311,6 +312,18 @@ output {
   .cards article:is(:hover, :focus-within) {
     transform: translateY(-3px);
     border-color: var(--accent);
+  }
+}
+#views section#projects {
+  max-width: 2040px;
+}
+@container (min-width: 1420px) {
+  #projects .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #projects article {
+    padding: clamp(20px, 1.45cqw, 28px);
   }
 }
 .project-heading {
